@@ -128,9 +128,9 @@ object Palace {
         ),
         // 宮 12
         listOf(
-            "沉迷", "迷茫", "幻想", "緣分", "脾氣", "性格", "品行", "道德", "幕後", "悲觀", "逃避", "悲傷", "多愁善感",
-            "溫柔", "缺愛", "暗戀", "隱沒", "隱藏", "消耗", "隔離", "自我瓦解", "業力", "循環", "投胎", "輪迴", "玄秘",
-            "玄學", "隔絕", "隱匿", "欺騙"
+            "沉迷", "沉浸", "迷茫", "幻想", "緣分", "脾氣", "性格", "品行", "道德", "幕後", "悲觀", "逃避", "悲傷",
+            "多愁善感", "溫柔", "缺愛", "暗戀", "隱沒", "隱藏", "消耗", "隔離", "自我瓦解", "業力", "循環", "投胎", "輪迴",
+            "玄秘", "玄學", "隔絕", "隱匿", "欺騙", "抽離感"
         ),
     )
 
@@ -217,12 +217,12 @@ object Palace {
         ),
         // 宮 12
         listOf(
-            "Obsession", "Confusion", "Fantasy", "Karmic affinity", "Temper", "Disposition",
-            "Conduct", "Morality", "Behind the scenes", "Pessimism", "Escapism", "Sorrow",
-            "Sentimentality", "Gentle", "Starved of love", "Unspoken love", "Fading from view",
-            "Concealment", "Depletion", "Isolation", "Self-dissolution", "Karma", "Cycles",
-            "Rebirth", "Reincarnation", "The esoteric", "Metaphysics", "Being cut off",
-            "Hiding away", "Deception"
+            "Obsession", "Immersion", "Confusion", "Fantasy", "Karmic affinity", "Temper",
+            "Disposition", "Conduct", "Morality", "Behind the scenes", "Pessimism", "Escapism",
+            "Sorrow", "Sentimentality", "Gentle", "Starved of love", "Unspoken love",
+            "Fading from view", "Concealment", "Depletion", "Isolation", "Self-dissolution",
+            "Karma", "Cycles", "Rebirth", "Reincarnation", "The esoteric", "Metaphysics",
+            "Being cut off", "Hiding away", "Deception", "Sense of detachment"
         ),
     )
 
@@ -313,12 +313,13 @@ object Palace {
         ),
         // 宮 12
         listOf(
-            "Obsesión", "Confusión", "Fantasía", "Afinidad kármica", "Genio", "Carácter",
-            "Conducta", "Moralidad", "Entre bastidores", "Pesimismo", "Evasión", "Pena",
-            "Sentimentalismo", "Dulce", "Falta de amor", "Amor callado",
+            "Obsesión", "Inmersión", "Confusión", "Fantasía", "Afinidad kármica", "Genio",
+            "Carácter", "Conducta", "Moralidad", "Entre bastidores", "Pesimismo", "Evasión",
+            "Pena", "Sentimentalismo", "Dulce", "Falta de amor", "Amor callado",
             "Desvanecerse de la vista", "Ocultamiento", "Desgaste", "Aislamiento",
             "Disolución de uno mismo", "Karma", "Ciclos", "Renacimiento", "Reencarnación",
-            "Lo esotérico", "Metafísica", "Estar aislado del mundo", "Ocultarse", "Engaño"
+            "Lo esotérico", "Metafísica", "Estar aislado del mundo", "Ocultarse", "Engaño",
+            "Sensación de desapego"
         ),
     )
 
@@ -409,12 +410,13 @@ object Palace {
         ),
         // 宮 12
         listOf(
-            "Ossessione", "Confusione", "Fantasia", "Affinità karmica", "Temperamento",
-            "Indole", "Condotta", "Moralità", "Dietro le quinte", "Pessimismo", "Evasione",
-            "Tristezza", "Sentimentalismo", "Dolce", "Mancanza d'amore", "Amore taciuto",
-            "Svanire dalla vista", "Occultamento", "Consumo", "Isolamento",
+            "Ossessione", "Immersione", "Confusione", "Fantasia", "Affinità karmica",
+            "Temperamento", "Indole", "Condotta", "Moralità", "Dietro le quinte", "Pessimismo",
+            "Evasione", "Tristezza", "Sentimentalismo", "Dolce", "Mancanza d'amore",
+            "Amore taciuto", "Svanire dalla vista", "Occultamento", "Consumo", "Isolamento",
             "Dissoluzione di sé", "Karma", "Cicli", "Rinascita", "Reincarnazione",
-            "L'esoterico", "Metafisica", "Essere tagliati fuori", "Nascondersi", "Inganno"
+            "L'esoterico", "Metafisica", "Essere tagliati fuori", "Nascondersi", "Inganno",
+            "Senso di distacco"
         ),
     )
 
