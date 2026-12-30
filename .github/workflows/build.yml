@@ -52,11 +52,11 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: yam-2026-12-30
-          name: Yam (JiuXing) IPA 與源代碼（2026-12-30，更新第4、5、9宮關鍵詞）
+          tag_name: yam-2026-12-30b
+          name: Yam (JiuXing) IPA 與源代碼（2026-12-30b，更新第4、5、9、12宮關鍵詞）
           target_commitish: ${{ github.sha }}
           prerelease: true
           files: |
             dist/Yam.ipa
             dist/Yam-source.zip
-          body: Yam (JiuXing) 未簽名 IPA 與完整源代碼（已更新第4、5、9宮中/英/西/意關鍵詞）。請以 Sideloadly / AltStore / TrollStore 簽名安裝。
+          body: Yam (JiuXing) 未簽名 IPA 與完整源代碼（已更新第4、5、9、12宮中/英/西/意關鍵詞）。請以 Sideloadly / AltStore / TrollStore 簽名安裝。
