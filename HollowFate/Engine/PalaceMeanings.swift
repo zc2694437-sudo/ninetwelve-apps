@@ -93,9 +93,9 @@ public struct Palace {
         ["朋友", "群體", "變動", "變化", "特別", "差異", "高挑", "理智", "理性", "精神困擾", "網絡", "不穩定", "波折", "奔波", "折騰",
          "奔波輾轉", "社會"],
         // 12宮
-        ["沉迷", "迷茫", "幻想", "緣分", "脾氣", "性格", "品行", "道德", "幕後", "悲觀", "逃避", "悲傷", "多愁善感", "溫柔",
+        ["沉迷", "沉浸", "迷茫", "幻想", "緣分", "脾氣", "性格", "品行", "道德", "幕後", "悲觀", "逃避", "悲傷", "多愁善感", "溫柔",
          "缺愛", "暗戀", "隱沒", "隱藏", "消耗", "隔離", "自我瓦解", "業力", "循環", "投胎", "輪迴", "玄秘", "玄學", "隔絕",
-         "隱匿", "欺騙"],
+         "隱匿", "欺騙", "抽離感"],
     ]
 
     // MARK: - 英文
@@ -155,12 +155,12 @@ public struct Palace {
          "Setbacks", "Running about", "Upheaval", "Being tossed from place to place",
          "Society"],
         // 12宮
-        ["Obsession", "Confusion", "Fantasy", "Karmic affinity", "Temper", "Disposition",
+        ["Obsession", "Immersion", "Confusion", "Fantasy", "Karmic affinity", "Temper", "Disposition",
          "Conduct", "Morality", "Behind the scenes", "Pessimism", "Escapism", "Sorrow",
          "Sentimentality", "Gentle", "Starved of love", "Unspoken love", "Fading from view",
          "Concealment", "Depletion", "Isolation", "Self-dissolution", "Karma", "Cycles",
          "Rebirth", "Reincarnation", "The esoteric", "Metaphysics", "Being cut off",
-         "Hiding away", "Deception"],
+         "Hiding away", "Deception", "Sense of detachment"],
     ]
 
     // MARK: - 西班牙文
@@ -224,12 +224,12 @@ public struct Palace {
          "Contratiempos", "Ir de un lado a otro", "Trastorno",
          "Verse llevado de un lugar a otro", "Sociedad"],
         // 12宮
-        ["Obsesión", "Confusión", "Fantasía", "Afinidad kármica", "Genio", "Carácter",
+        ["Obsesión", "Inmersión", "Confusión", "Fantasía", "Afinidad kármica", "Genio", "Carácter",
          "Conducta", "Moralidad", "Entre bastidores", "Pesimismo", "Evasión", "Pena",
          "Sentimentalismo", "Dulce", "Falta de amor", "Amor callado",
          "Desvanecerse de la vista", "Ocultamiento", "Desgaste", "Aislamiento",
          "Disolución de uno mismo", "Karma", "Ciclos", "Renacimiento", "Reencarnación",
-         "Lo esotérico", "Metafísica", "Estar aislado del mundo", "Ocultarse", "Engaño"],
+         "Lo esotérico", "Metafísica", "Estar aislado del mundo", "Ocultarse", "Engaño", "Sensación de desapego"],
     ]
 
     // MARK: - 義大利文
@@ -291,12 +291,12 @@ public struct Palace {
          "Correre di qua e di là", "Sconvolgimento",
          "Essere sballottati da un posto all'altro", "Società"],
         // 12宮
-        ["Ossessione", "Confusione", "Fantasia", "Affinità karmica", "Temperamento", "Indole",
+        ["Ossessione", "Immersione", "Confusione", "Fantasia", "Affinità karmica", "Temperamento", "Indole",
          "Condotta", "Moralità", "Dietro le quinte", "Pessimismo", "Evasione", "Tristezza",
          "Sentimentalismo", "Dolce", "Mancanza d'amore", "Amore taciuto",
          "Svanire dalla vista", "Occultamento", "Consumo", "Isolamento", "Dissoluzione di sé",
          "Karma", "Cicli", "Rinascita", "Reincarnazione", "L'esoterico", "Metafisica",
-         "Essere tagliati fuori", "Nascondersi", "Inganno"],
+         "Essere tagliati fuori", "Nascondersi", "Inganno", "Senso di distacco"],
     ]
 }
 
