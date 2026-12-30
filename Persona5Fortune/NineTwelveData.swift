@@ -291,6 +291,7 @@ enum PalaceData {
             ],
             [
                 "沉迷",
+                "沉浸",
                 "迷茫",
                 "幻想",
                 "緣分",
@@ -320,6 +321,7 @@ enum PalaceData {
                 "隔絕",
                 "隱匿",
                 "欺騙",
+                "抽離感",
             ],
         ],
         [
@@ -549,6 +551,7 @@ enum PalaceData {
             ],
             [
                 "Obsession",
+                "Immersion",
                 "Confusion",
                 "Fantasy",
                 "Karmic affinity",
@@ -578,6 +581,7 @@ enum PalaceData {
                 "Being cut off",
                 "Hiding away",
                 "Deception",
+                "Sense of detachment",
             ],
         ],
         [
@@ -807,6 +811,7 @@ enum PalaceData {
             ],
             [
                 "Obsesión",
+                "Inmersión",
                 "Confusión",
                 "Fantasía",
                 "Afinidad kármica",
@@ -836,6 +841,7 @@ enum PalaceData {
                 "Estar aislado del mundo",
                 "Ocultarse",
                 "Engaño",
+                "Sensación de desapego",
             ],
         ],
         [
@@ -1065,6 +1071,7 @@ enum PalaceData {
             ],
             [
                 "Ossessione",
+                "Immersione",
                 "Confusione",
                 "Fantasia",
                 "Affinità karmica",
@@ -1094,6 +1101,7 @@ enum PalaceData {
                 "Essere tagliati fuori",
                 "Nascondersi",
                 "Inganno",
+                "Senso di distacco",
             ],
         ],
     ]
