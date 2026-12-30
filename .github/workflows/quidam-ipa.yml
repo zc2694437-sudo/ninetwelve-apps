@@ -1,0 +1,74 @@
+name: Build Quidam IPA
+
+on:
+  push:
+    branches: [quidam]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1); fi
+          [ -n "$X" ] && sudo xcode-select -s "$X"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
+
+      - name: Restore binary assets
+        run: |
+          for f in $(find Persona5Fortune -name '*.b64'); do base64 -d "$f" > "${f%.b64}"; done
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build app (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project Persona5Fortune.xcodeproj \
+            -scheme Persona5Fortune \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee xcodebuild.log | grep -E "error|warning: unre|BUILD" || true
+          test -d build/Build/Products/Release-iphoneos/Persona5Fortune.app || (tail -200 xcodebuild.log; exit 1)
+
+      - name: Package IPA & Source Zip
+        run: |
+          rm -rf Payload dist && mkdir -p Payload dist
+          cp -R build/Build/Products/Release-iphoneos/Persona5Fortune.app Payload/
+          zip -qry dist/Quidam.ipa Payload
+          git archive --format=zip -o dist/Quidam-source.zip HEAD
+          ls -lh dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Quidam-ipa-and-source
+          path: |
+            dist/Quidam.ipa
+            dist/Quidam-source.zip
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: quidam-2026-12-30
+          name: Quidam IPA 與源代碼（2026-12-30，更新第4、5、9宮關鍵詞）
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          files: |
+            dist/Quidam.ipa
+            dist/Quidam-source.zip
+          body: Quidam 未簽名 IPA 與完整源代碼（已更新第4、5、9宮中/英/西/意關鍵詞）。請以 Sideloadly / AltStore / TrollStore 簽名安裝。
