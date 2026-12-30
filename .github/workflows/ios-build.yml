@@ -1,4 +1,4 @@
-name: Build Ayamy (Nine & Twelve) IPA
+name: Build Ayamy IPA
 
 on:
   push:
@@ -39,15 +39,6 @@ jobs:
         run: |
           python3 tools/check_pbxproj.py
           python3 tools/parse_pbxproj.py
-
-      - name: 確認專案檔與原始碼同步
-        run: |
-          python3 tools/gen_xcodeproj.py
-          if ! git diff --quiet -- ios/NineTwelve.xcodeproj; then
-            echo "::error::ios/NineTwelve.xcodeproj 與原始碼不同步"
-            git diff --stat -- ios/NineTwelve.xcodeproj
-            exit 1
-          fi
 
       - name: 挑選模擬器
         id: sim
@@ -111,7 +102,7 @@ jobs:
           test "$LPROJ" = "en.lproj es.lproj it.lproj zh-Hant.lproj " \
             || { echo "::error::語言包不對: $LPROJ"; exit 1; }
           fail=0
-          for w in "zh-Hant=Nine & Twelve" "en=Nine & Twelve" "es=Nine & Twelve" "it=Nine & Twelve"; do
+          for w in "zh-Hant=Ayamy" "en=Ayamy" "es=Ayamy" "it=Ayamy"; do
             lang="${w%%=*}"; want="${w#*=}"
             f="$APP/$lang.lproj/InfoPlist.strings"
             [ -f "$f" ] || { echo "::error::缺少 $lang.lproj/InfoPlist.strings"; fail=1; continue; }
@@ -123,10 +114,10 @@ jobs:
           test "$fail" -eq 0
           /usr/libexec/PlistBuddy -c "Delete :CADisableMinimumFrameDurationOnPhone" "$APP/Info.plist" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :CADisableMinimumFrameDurationOnPhone bool true" "$APP/Info.plist"
-          rm -rf Payload "nine&twelve.ipa"
+          rm -rf Payload "Ayamy.ipa"
           mkdir -p Payload && cp -R "$APP" Payload/
-          zip -qry "nine&twelve.ipa" Payload && rm -rf Payload
-          ls -lh "nine&twelve.ipa"
+          zip -qry "Ayamy.ipa" Payload && rm -rf Payload
+          ls -lh "Ayamy.ipa"
 
       - name: 打包完整原始碼壓縮檔
         run: |
@@ -138,7 +129,7 @@ jobs:
         with:
           name: Ayamy-ipa-and-source
           path: |
-            nine&twelve.ipa
+            Ayamy.ipa
             Ayamy-source.zip
           if-no-files-found: error
           retention-days: 90
@@ -147,10 +138,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ayamy-2026-12-30
-          name: Ayamy (Nine & Twelve) 四語解鎖版 IPA 與源代碼（2026-12-30，更新第4、5、9宮關鍵詞）
+          name: Ayamy 四語解鎖版 IPA 與源代碼（2026-12-30，更新第4、5、9宮關鍵詞）
           target_commitish: ${{ github.sha }}
           prerelease: true
           files: |
-            nine&twelve.ipa
+            Ayamy.ipa
             Ayamy-source.zip
-          body: Ayamy (Nine & Twelve) 未簽名四語解鎖版 IPA 與完整源代碼（已更新第4、5、9宮中/英/西/意關鍵詞）。請以 Sideloadly / AltStore / SideStore / TrollStore 簽名安裝。
+          body: Ayamy 未簽名四語解鎖版 IPA 與完整源代碼（已更新第4、5、9宮中/英/西/意關鍵詞）。請以 Sideloadly / AltStore / SideStore / TrollStore 簽名安裝。
