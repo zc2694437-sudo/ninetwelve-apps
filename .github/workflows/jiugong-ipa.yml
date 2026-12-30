@@ -71,11 +71,11 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: jiugong-2026-12-30
-          name: Jiugong (九宮鏡) IPA 與源代碼（2026-12-30，更新第4、5、9宮關鍵詞）
+          tag_name: jiugong-2026-12-30bb
+          name: Jiugong (九宮鏡) IPA 與源代碼（2026-12-30b，更新第4、5、9、12宮關鍵詞）
           target_commitish: ${{ github.sha }}
           prerelease: true
           files: |
             dist/Jiugong.ipa
             dist/Jiugong-source.zip
-          body: Jiugong (九宮鏡) 未簽名 IPA 與完整源代碼（已更新第4、5、9宮關鍵詞）。請以 Sideloadly / AltStore / TrollStore 簽名安裝。
+          body: Jiugong (九宮鏡) 未簽名 IPA 與完整源代碼（已更新第4、5、9、12宮關鍵詞）。請以 Sideloadly / AltStore / TrollStore 簽名安裝。
