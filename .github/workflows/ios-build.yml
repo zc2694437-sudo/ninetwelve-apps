@@ -1,0 +1,156 @@
+name: Build Ayamy (Nine & Twelve) IPA
+
+on:
+  push:
+    branches: [ayamy]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: 測試並打包 IPA
+    runs-on: macos-15
+    timeout-minutes: 40
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 顯示 Xcode 版本
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
+
+      - name: 確認九型人格的產生檔與資料同步
+        run: |
+          python3 tools/gen_enneagram.py
+          if ! git diff --quiet -- ios/NineTwelve/Engine/Enneagram.swift \
+                                   android/app/src/main/java/com/ninetwelve/fortune/engine/Enneagram.kt; then
+            echo "::error::Enneagram 產生檔與 tools/enneagram_data.py 不同步"
+            git diff --stat
+            exit 1
+          fi
+
+      - name: 檢查專案檔結構
+        run: |
+          python3 tools/check_pbxproj.py
+          python3 tools/parse_pbxproj.py
+
+      - name: 確認專案檔與原始碼同步
+        run: |
+          python3 tools/gen_xcodeproj.py
+          if ! git diff --quiet -- ios/NineTwelve.xcodeproj; then
+            echo "::error::ios/NineTwelve.xcodeproj 與原始碼不同步"
+            git diff --stat -- ios/NineTwelve.xcodeproj
+            exit 1
+          fi
+
+      - name: 挑選模擬器
+        id: sim
+        run: |
+          DEST=$(python3 - <<'PY'
+          import json, subprocess
+          data = json.loads(subprocess.check_output(
+              ["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          best = None
+          for runtime, devices in data["devices"].items():
+              if "iOS" not in runtime:
+                  continue
+              ver = runtime.rsplit(".", 1)[-1].replace("iOS-", "").replace("-", ".")
+              for d in devices:
+                  if d.get("isAvailable") and d["name"].startswith("iPhone"):
+                      key = (tuple(int(x) for x in ver.split(".") if x.isdigit()), d["name"])
+                      if best is None or key > best[0]:
+                          best = (key, d["name"], ver)
+          if not best:
+              raise SystemExit("找不到可用的 iPhone 模擬器")
+          print(f"platform=iOS Simulator,name={best[1]},OS={best[2]}")
+          PY
+          )
+          echo "找到模擬器: $DEST"
+          echo "destination=$DEST" >> "$GITHUB_OUTPUT"
+
+      - name: 執行單元測試
+        run: |
+          xcodebuild test \
+            -project ios/NineTwelve.xcodeproj \
+            -scheme NineTwelve \
+            -destination "${{ steps.sim.outputs.destination }}" \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: 切換至 Xcode 26（確保 iOS 26 原生介面與浮動分頁列）
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1); fi
+          [ -n "$X" ] && sudo xcode-select -s "$X"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos || true
+
+      - name: 建置並打包 — 四語解鎖版
+        run: |
+          xcodebuild build \
+            -project ios/NineTwelve.xcodeproj \
+            -scheme NineTwelve \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build-all \
+            SWIFT_ACTIVE_COMPILATION_CONDITIONS="LOCALE_ALL UNLOCKED" \
+            PRODUCT_BUNDLE_IDENTIFIER="com.ninetwelve.fortune.free" \
+            NINETWELVE_LANGS="zh-Hant en es it" \
+            CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
+            ONLY_ACTIVE_ARCH=NO
+          APP="build-all/Build/Products/Release-iphoneos/NineTwelve.app"
+          test -d "$APP" || { echo "找不到 $APP"; exit 1; }
+          LPROJ=$(cd "$APP" && ls -d *.lproj 2>/dev/null | sort | tr '\n' ' ')
+          echo "語言包: $LPROJ"
+          test "$LPROJ" = "en.lproj es.lproj it.lproj zh-Hant.lproj " \
+            || { echo "::error::語言包不對: $LPROJ"; exit 1; }
+          fail=0
+          for w in "zh-Hant=Nine & Twelve" "en=Nine & Twelve" "es=Nine & Twelve" "it=Nine & Twelve"; do
+            lang="${w%%=*}"; want="${w#*=}"
+            f="$APP/$lang.lproj/InfoPlist.strings"
+            [ -f "$f" ] || { echo "::error::缺少 $lang.lproj/InfoPlist.strings"; fail=1; continue; }
+            got=$(plutil -extract CFBundleDisplayName raw -o - "$f" 2>/dev/null || true)
+            if [ "$got" != "$want" ] && grep -qaF "$want" "$f"; then got="$want"; fi
+            echo "$lang -> $got"
+            test "$got" = "$want" || { echo "::error::$lang 的名稱是「$got」，應為「$want」"; fail=1; }
+          done
+          test "$fail" -eq 0
+          /usr/libexec/PlistBuddy -c "Delete :CADisableMinimumFrameDurationOnPhone" "$APP/Info.plist" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :CADisableMinimumFrameDurationOnPhone bool true" "$APP/Info.plist"
+          rm -rf Payload "nine&twelve.ipa"
+          mkdir -p Payload && cp -R "$APP" Payload/
+          zip -qry "nine&twelve.ipa" Payload && rm -rf Payload
+          ls -lh "nine&twelve.ipa"
+
+      - name: 打包完整原始碼壓縮檔
+        run: |
+          git archive --format=zip --output=Ayamy-source.zip HEAD
+          ls -lh Ayamy-source.zip
+
+      - name: 上傳 IPA 與源代碼
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ayamy-ipa-and-source
+          path: |
+            nine&twelve.ipa
+            Ayamy-source.zip
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: 發佈 Release IPA
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ayamy-2026-12-30
+          name: Ayamy (Nine & Twelve) 四語解鎖版 IPA 與源代碼（2026-12-30，更新第4、5、9宮關鍵詞）
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          files: |
+            nine&twelve.ipa
+            Ayamy-source.zip
+          body: Ayamy (Nine & Twelve) 未簽名四語解鎖版 IPA 與完整源代碼（已更新第4、5、9宮中/英/西/意關鍵詞）。請以 Sideloadly / AltStore / SideStore / TrollStore 簽名安裝。
