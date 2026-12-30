@@ -1,0 +1,74 @@
+name: Build Myama (HollowFate) IPA
+
+on:
+  push:
+    branches: [myama]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ]; then X=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1); fi
+          [ -n "$X" ] && sudo xcode-select -s "$X"
+          xcodebuild -version
+
+      - name: Run Engine Tests
+        run: |
+          swiftc -D LOCALE_ALL HollowFate/Engine/*.swift Tests/EngineCheck/*.swift -o /tmp/enginecheck
+          /tmp/enginecheck
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build app (unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project HollowFate.xcodeproj \
+            -scheme HollowFate \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee xcodebuild.log | grep -E "error:|BUILD" || true
+          test -d build/Build/Products/Release-iphoneos/HollowFate.app || (tail -200 xcodebuild.log; exit 1)
+
+      - name: Package IPA & Source Zip
+        run: |
+          rm -rf Payload dist && mkdir -p Payload dist
+          cp -R build/Build/Products/Release-iphoneos/HollowFate.app Payload/
+          zip -qry dist/Myama-HollowFate.ipa Payload
+          git archive --format=zip -o dist/Myama-source.zip HEAD
+          ls -lh dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Myama-ipa-and-source
+          path: |
+            dist/Myama-HollowFate.ipa
+            dist/Myama-source.zip
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: myama-2026-12-30
+          name: Myama (HollowFate) IPA 與源代碼（2026-12-30，更新第4、5、9宮關鍵詞）
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+          files: |
+            dist/Myama-HollowFate.ipa
+            dist/Myama-source.zip
+          body: Myama (HollowFate) 未簽名 IPA 與完整源代碼（已更新第4、5、9宮中/英/西/意關鍵詞）。請以 Sideloadly / AltStore / TrollStore 簽名安裝。
