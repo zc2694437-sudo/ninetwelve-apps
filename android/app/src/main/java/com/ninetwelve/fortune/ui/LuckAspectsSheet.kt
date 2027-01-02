@@ -118,7 +118,11 @@ fun LuckAspectsSheet(
                         .background(cardColor)
                         .clickable {
                             sheetRow = item.row to item.aspect
-                            sheetTriggers = null
+                            sheetTriggers = TriggerList(
+                                TriggerList.Kind.LUCK_ASPECTS,
+                                period.span,
+                                destiny.triggeredAspects(aspects, item.aspect).map { it.aspect to it.row },
+                            )
                         }
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),

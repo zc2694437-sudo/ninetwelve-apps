@@ -166,29 +166,29 @@ class Destiny:
         start = first_end + 1 + n * 9
         return {"start": start, "end": start + 8, "row": self.year_row(start)}
 
-    # 大運的十二個方面
+    # 大運十二宮：以大運起始年三柱化九進制靈數 L 為第 1 宮，宮位逆排、三柱順推排完 12 宮
     def luck_aspects(self, year):
-        """某個大運裡的十二個方面。
-
-        以該大運「最後一年」的年運為第一宮，往下接滿十二宮；
-        第 N 宮即以第 N 宮的含義去讀。
-        """
+        """某個大運的十二宮盤（起始年三柱靈數起宮）。"""
         p = self.luck_period_containing(year)
-        start = self.row_index(p["end"])
+        first_triple = tuple(p["row"]["triple"])
+        start_palace = life_number(first_triple)
         rows = []
-        for i in range(12):
-            row = dict(self.natal_chart[(start + i) % 12])
-            row["aspect"] = i + 1
-            rows.append(row)
+        for row in chart(start_palace, first_triple):
+            item = dict(row)
+            item["aspect"] = row["palace"]
+            rows.append(item)
         return {"start": p["start"], "end": p["end"],
                 "row": p["row"], "aspects": rows}
 
     # 引動
+    def triggered_in_aspects(self, aspects, palace):
+        """大運十二宮內部引動（方法 B）：在該段大運十二宮中，因或果落在該宮位者（含本宮）。"""
+        return [r for r in aspects if palace in (r["reading"][1], r["reading"][2])]
+
     def triggered_aspects(self, year):
         """某一年的流年所引動的大運方面（因或果落在流年所走那一宮的各項）。"""
         palace = self.year_row(year)["palace"]
-        return [r for r in self.luck_aspects(year)["aspects"]
-                if palace in (r["reading"][1], r["reading"][2])]
+        return self.triggered_in_aspects(self.luck_aspects(year)["aspects"], palace)
 
     def triggered_natal_rows_for_year(self, year):
         """某一年的流年所引動的本命盤宮位（因或果落在流年所走那一宮的各列）。"""

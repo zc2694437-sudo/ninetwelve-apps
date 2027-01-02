@@ -49,7 +49,7 @@ struct LuckAspectsView: View {
                 }
 
                 ForEach(aspects) { item in
-                    AspectRow(item: item, lang: lang)
+                    AspectRow(item: item, period: period, allAspects: aspects, lang: lang)
                 }
             }
             .padding(16)
@@ -70,11 +70,20 @@ struct LuckAspectsView: View {
 /// 十二方面裡的一列。左邊是第幾宮，右邊是那一宮的盤與判讀。
 private struct AspectRow: View {
     let item: LuckAspect
+    let period: LuckPeriod
+    let allAspects: [LuckAspect]
     let lang: Lang
 
     @State private var showing = false
 
     private var t: T { T(lang) }
+
+    private var internalTriggers: TriggerList {
+        let matched = allAspects
+            .filter { $0.row.reading.result == item.aspect || $0.row.reading.cause == item.aspect }
+            .map { (palace: $0.aspect, row: $0.row) }
+        return TriggerList(kind: .luckAspects, span: period.span, items: matched)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -109,7 +118,7 @@ private struct AspectRow: View {
         .onTapGesture { showing = true }
         .sheet(isPresented: $showing) {
             NavigationStack {
-                RowDetailView(row: item.row, lang: lang, displayPalace: item.aspect)
+                RowDetailView(row: item.row, lang: lang, displayPalace: item.aspect, triggers: internalTriggers)
             }
             .presentationDetents([.medium, .large])
         }

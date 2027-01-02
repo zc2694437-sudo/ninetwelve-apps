@@ -77,30 +77,46 @@ check("2007-01-23 2028 1月", fmt(d2.month_chart(2028)[0]["row"]), "1宮 3;7;11 
 d3 = E.Destiny(2008, 6, 20)
 check("2008-06-20 2027 1月", fmt(d3.month_chart(2027)[0]["row"]), "1宮 10;3;11 壞2因9")
 
-print("\n=== 7. 大運十二方面（2019–2027，以最後一年 2027 為第一宮）===")
+print("\n=== 7. 大運十二宮（起始年三柱靈數起宮）===")
 asp = d.luck_aspects(2026)
 check("大運起訖", (asp["start"], asp["end"]), (2019, 2027))
-want_aspects = ["7；12；4 壞4因11", "8；1；5 正5因7", "9；2；6 壞3因8", "10；3；7 壞10因5",
-                "11；4；8 壞12因7", "12；5；9 好2因9", "1；6；10 壞11因4", "2；7；11 正11因7",
-                "3；8；12 壞8因3", "4；9；1 好10因5", "5；10；2 好12因7", "6；11；3 壞9因2"]
-for row, want in zip(asp["aspects"], want_aspects):
-    got = "%d；%d；%d %s%d因%d" % (*row["triple"], *row["reading"])
-    check("第%d宮" % row["aspect"], got, want)
-check("方面編號 1..12", [r["aspect"] for r in asp["aspects"]], list(range(1, 13)))
+want_aspects = ["5宮 壞12因7", "4宮 好2因9", "3宮 壞11因4", "2宮 正11因7",
+                "1宮 壞8因3", "12宮 好10因5", "11宮 好12因7", "10宮 壞9因2",
+                "9宮 壞4因11", "8宮 正5因7", "7宮 壞3因8", "6宮 壞10因5"]
+check("2019–2027 大運十二宮", ["%d宮 %s%d因%d" % (r["aspect"], *r["reading"]) for r in asp["aspects"]], want_aspects)
 
-print("\n=== 7b. 引動（流年引動大運方面、大運引動本命）===")
 def trig(rows):
     return ["%d %s%d因%d" % ((r.get("aspect") or r["palace"],) + tuple(r["reading"])) for r in rows]
-# 規則：因或果落在所走那一宮（作者 2026-09-28 的例子）
-# 2025 走 9宮 → 2019–2027 這段大運裡因或果為9的方面
-check("2025 引動", trig(d.triggered_aspects(2025)), ["6 好2因9", "12 壞9因2"])
-# 2026 走 8宮
-check("2026 引動", trig(d.triggered_aspects(2026)), ["3 壞3因8", "9 壞8因3"])
-# 2027 走 7宮
+
+check("2019–2027 內部引動 5宮", trig(d.triggered_in_aspects(asp["aspects"], 5)), ["12 好10因5", "8 正5因7", "6 壞10因5"])
+check("2019–2027 內部引動 10宮", trig(d.triggered_in_aspects(asp["aspects"], 10)), ["12 好10因5", "6 壞10因5"])
+check("2019–2027 內部引動 3宮", trig(d.triggered_in_aspects(asp["aspects"], 3)), ["1 壞8因3", "7 壞3因8"])
+check("2019–2027 內部引動 1宮", trig(d.triggered_in_aspects(asp["aspects"], 1)), [])
+check("2019–2027 內部引動 6宮", trig(d.triggered_in_aspects(asp["aspects"], 6)), [])
+
+asp2 = d.luck_aspects(2029)
+want_aspects2 = ["5宮 正5因7", "4宮 壞3因8", "3宮 壞10因5", "2宮 壞12因7",
+                 "1宮 好2因9", "12宮 壞11因4", "11宮 正11因7", "10宮 壞8因3",
+                 "9宮 好10因5", "8宮 好12因7", "7宮 壞9因2", "6宮 壞4因11"]
+check("2028–2036 大運十二宮", ["%d宮 %s%d因%d" % (r["aspect"], *r["reading"]) for r in asp2["aspects"]], want_aspects2)
+check("2028–2036 內部引動 9宮", trig(d.triggered_in_aspects(asp2["aspects"], 9)), ["1 好2因9", "7 壞9因2"])
+check("2028–2036 內部引動 5宮", trig(d.triggered_in_aspects(asp2["aspects"], 5)), ["5 正5因7", "3 壞10因5", "9 好10因5"])
+check("2028–2036 內部引動 1宮", trig(d.triggered_in_aspects(asp2["aspects"], 1)), [])
+check("2028–2036 內部引動 6宮", trig(d.triggered_in_aspects(asp2["aspects"], 6)), [])
+
+asp3 = d2.luck_aspects(2019)
+check("2007-01-23 2019–2027 前6宮",
+      ["%d宮 %s%d因%d" % (r["aspect"], *r["reading"]) for r in asp3["aspects"][:6]],
+      ["6宮 好8因12", "5宮 正9因12", "4宮 好4因12", "3宮 好2因6", "2宮 壞8因4", "1宮 好6因10"])
+check("2007-01-23 內部引動 6宮", trig(d2.triggered_in_aspects(asp3["aspects"], 6)),
+      ["3 好2因6", "1 好6因10", "9 好6因2", "7 壞10因6"])
+
+print("\n=== 7b. 引動（流年引動大運方面、大運引動本命）===")
+check("2025 引動", trig(d.triggered_aspects(2025)), ["4 好2因9", "10 壞9因2"])
+check("2026 引動", trig(d.triggered_aspects(2026)), ["1 壞8因3", "7 壞3因8"])
 check("2027 引動", trig(d.triggered_aspects(2027)),
-      ["2 正5因7", "5 壞12因7", "8 正11因7", "11 好12因7"])
-# 2029 走 5宮 → 下一段大運（2028–2036）
-check("2029 引動", trig(d.triggered_aspects(2029)), ["1 好10因5", "5 正5因7", "7 壞10因5"])
+      ["5 壞12因7", "2 正11因7", "11 好12因7", "8 正5因7"])
+check("2029 引動", trig(d.triggered_aspects(2029)), ["5 正5因7", "3 壞10因5", "9 好10因5"])
 # 大運 2019–2027 走 3宮 → 本命盤因或果為3的宮位
 check("大運 2019–2027 引動", trig(d.triggered_natal_rows(d.luck_period_containing(2026))),
       ["5 壞3因8", "11 壞8因3"])

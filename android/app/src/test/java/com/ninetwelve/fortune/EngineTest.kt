@@ -184,50 +184,77 @@ class EngineTest {
         assertEquals(2028, d.luckPeriod(2036).startYear)
     }
 
-    /** 大運十二方面：以該段最後一年的年運為第一宮，往下接滿十二宮。 */
+    /** 大運十二宮：以該段起始年三柱靈數 L 為第 1 宮，宮位逆排、三柱順推排完 12 宮，並檢驗方法 B 內部引動。 */
     @Test
     fun luckAspects() {
         val d = Destiny(BirthDate(2006, 1, 14))
-        val aspects = d.luckAspects(2026)          // 2019–2027，末年 2027
-
-        assertEquals((1..12).toList(), aspects.map { it.aspect })
+        val a1 = d.luckAspects(2026)
         assertEquals(
             listOf(
-                "7宮 7;12;4 壞4因11",
-                "6宮 8;1;5 正5因7",
-                "5宮 9;2;6 壞3因8",
-                "4宮 10;3;7 壞10因5",
-                "3宮 11;4;8 壞12因7",
-                "2宮 12;5;9 好2因9",
-                "1宮 1;6;10 壞11因4",
-                "12宮 2;7;11 正11因7",
-                "11宮 3;8;12 壞8因3",
-                "10宮 4;9;1 好10因5",
-                "9宮 5;10;2 好12因7",
-                "8宮 6;11;3 壞9因2",
+                "5宮 壞12因7", "4宮 好2因9", "3宮 壞11因4", "2宮 正11因7", "1宮 壞8因3", "12宮 好10因5",
+                "11宮 好12因7", "10宮 壞9因2", "9宮 壞4因11", "8宮 正5因7", "7宮 壞3因8", "6宮 壞10因5",
             ),
-            aspects.map { line(it.row) },
+            a1.map { "${it.aspect}宮 ${it.row.reading.display}" },
         )
+        assertEquals(a1.map { line(it.row) }, d.luckAspects(2019).map { line(it.row) })
+        assertEquals(
+            listOf("12宮 好10因5", "8宮 正5因7", "6宮 壞10因5"),
+            d.triggeredAspects(a1, 5).map { "${it.aspect}宮 ${it.row.reading.display}" },
+        )
+        assertEquals(
+            listOf("12宮 好10因5", "6宮 壞10因5"),
+            d.triggeredAspects(a1, 10).map { "${it.aspect}宮 ${it.row.reading.display}" },
+        )
+        assertEquals(
+            listOf("1宮 壞8因3", "7宮 壞3因8"),
+            d.triggeredAspects(a1, 3).map { "${it.aspect}宮 ${it.row.reading.display}" },
+        )
+        assertEquals(0, d.triggeredAspects(a1, 1).size)
+        assertEquals(0, d.triggeredAspects(a1, 6).size)
 
-        // 第一宮就是該段最後一年的流年
-        assertEquals(line(d.year(2027)), line(aspects[0].row))
-        // 同一段大運裡，任一年問出來的結果都一樣
-        assertEquals(aspects.map { line(it.row) }, d.luckAspects(2019).map { line(it.row) })
+        val a2 = d.luckAspects(2029)
+        assertEquals(
+            listOf(
+                "5宮 正5因7", "4宮 壞3因8", "3宮 壞10因5", "2宮 壞12因7", "1宮 好2因9", "12宮 壞11因4",
+                "11宮 正11因7", "10宮 壞8因3", "9宮 好10因5", "8宮 好12因7", "7宮 壞9因2", "6宮 壞4因11",
+            ),
+            a2.map { "${it.aspect}宮 ${it.row.reading.display}" },
+        )
+        assertEquals(
+            listOf("1宮 好2因9", "7宮 壞9因2"),
+            d.triggeredAspects(a2, 9).map { "${it.aspect}宮 ${it.row.reading.display}" },
+        )
+        assertEquals(
+            listOf("5宮 正5因7", "3宮 壞10因5", "9宮 好10因5"),
+            d.triggeredAspects(a2, 5).map { "${it.aspect}宮 ${it.row.reading.display}" },
+        )
+        assertEquals(0, d.triggeredAspects(a2, 1).size)
+        assertEquals(0, d.triggeredAspects(a2, 6).size)
+
+        val d2 = Destiny(BirthDate(2007, 1, 23))
+        val a3 = d2.luckAspects(2019)
+        assertEquals(
+            listOf("6宮 好8因12", "5宮 正9因12", "4宮 好4因12", "3宮 好2因6", "2宮 壞8因4", "1宮 好6因10"),
+            a3.take(6).map { "${it.aspect}宮 ${it.row.reading.display}" },
+        )
+        assertEquals(
+            listOf("3宮 好2因6", "1宮 好6因10", "9宮 好6因2", "7宮 壞10因6"),
+            d2.triggeredAspects(a3, 6).map { "${it.aspect}宮 ${it.row.reading.display}" },
+        )
     }
 
     /**
-     * 引動：流年走幾宮，引動所屬大運十二方面裡因落在那一宮的各項；
-     * 大運走幾宮，引動本命盤裡因落在那一宮的各列。
+     * 引動：流年走幾宮，引動所屬大運十二宮裡因或果落在那一宮的各項；
+     * 大運走幾宮，引動本命盤裡因或果落在那一宮的各列。
      */
     @Test
     fun triggers() {
         val d = Destiny(BirthDate(2006, 1, 14))
         fun asp(y: Int) = d.triggeredAspects(y).map { "${it.aspect} ${it.row.reading.display}" }
-        // 作者的例子：因或果落在流年所走那一宮
-        assertEquals(listOf("6 好2因9", "12 壞9因2"), asp(2025))
-        assertEquals(listOf("3 壞3因8", "9 壞8因3"), asp(2026))
-        assertEquals(listOf("2 正5因7", "5 壞12因7", "8 正11因7", "11 好12因7"), asp(2027))
-        assertEquals(listOf("1 好10因5", "5 正5因7", "7 壞10因5"), asp(2029))
+        assertEquals(listOf("4 好2因9", "10 壞9因2"), asp(2025))
+        assertEquals(listOf("1 壞8因3", "7 壞3因8"), asp(2026))
+        assertEquals(listOf("5 壞12因7", "2 正11因7", "11 好12因7", "8 正5因7"), asp(2027))
+        assertEquals(listOf("5 正5因7", "3 壞10因5", "9 好10因5"), asp(2029))
 
         fun natal(y: Int) = d.triggeredNatalRows(d.luckPeriod(y)).map { "${it.palace} ${it.reading.display}" }
         // 作者的例子：大運 3宮 壞12因7 → 本命 5宮 壞3因8、11宮 壞8因3
