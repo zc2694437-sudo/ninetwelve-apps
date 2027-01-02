@@ -349,15 +349,16 @@ struct Destiny: Hashable {
         return LuckPeriod(startYear: start, endYear: end, row: year(start))
     }
 
-    /// 這一段大運的十二個方面
-    /// 大運十二方面：由大運「結束年」所在的本命列起排，第 N 方面即 N 宮。
+    /// 大運十二宮：以大運起始年三柱化九進制靈數 L 為第 1 宮，宮位逆排、三柱順推排完 12 宮。
     func luckAspects(containing y: Int) -> [LuckAspect] {
         let p = luckPeriod(containing: y)
-        let k0 = rowIndex(forYear: p.endYear)
-        return (1...12).map { i in
-            let r = natalChart[(k0 + i - 1) % 12]
-            return LuckAspect(aspect: i, row: PalaceRow(index: r.index, palace: i, triple: r.triple, reading: r.reading))
-        }
+        let rows = ChartEngine.chart(startPalace: p.row.triple.lifeNumber, firstTriple: p.row.triple)
+        return rows.map { LuckAspect(aspect: $0.palace, row: $0) }
+    }
+
+    /// 大運十二宮內部引動（方法 B）：在該段大運十二宮中，果或因等於該宮位 p 者（含本宮）。
+    func triggeredAspects(in aspects: [LuckAspect], forPalace p: Int) -> [LuckAspect] {
+        aspects.filter { $0.row.reading.result == p || $0.row.reading.cause == p }
     }
 
     /// 流年引動的大運方面：果或因等於流年宮位

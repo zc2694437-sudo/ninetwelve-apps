@@ -285,11 +285,14 @@ struct TriggerItem: Identifiable {
     let id = UUID()
     let label: String
     let row: PalaceRow
+    var sections: [DetailSection] = []
 }
 
 /// 引動推算（依原版）：
-/// ・流年引動大運方面：大運十二方面（第 N 方面即 N 宮）中，果或因等於流年宮位者
+/// ・流月引動本命宮：本命十二宮中，果或因等於流月宮位者
+/// ・流年引動大運方面：大運十二宮中，果或因等於流年宮位者
 /// ・大運引動本命宮：本命十二宮中，果或因等於大運宮位者
+/// ・大運宮引動大運宮（方法 B）：該段大運十二宮中，果或因等於該大運宮位者（含本宮）
 /// ・本命宮引動本命宮：本命十二宮中，果或因等於該宮位者（含本宮）
 enum Triggers {
     static func natal(_ d: Destiny, _ r: PalaceRow) -> [DetailSection] {
@@ -333,8 +336,20 @@ enum Triggers {
         let natal = d.triggeredNatalRows(for: p).map {
             TriggerItem(label: "\($0.palace) \(Palace.name($0.palace))", row: $0)
         }
-        let aspects = d.luckAspects(containing: p.startYear).map {
-            TriggerItem(label: "\($0.aspect) \(Palace.name($0.aspect))", row: $0.row)
+        let rawAspects = d.luckAspects(containing: p.startYear)
+        let aspects = rawAspects.map { a in
+            let subItems = d.triggeredAspects(in: rawAspects, forPalace: a.aspect).map {
+                TriggerItem(label: "\($0.aspect) \(Palace.name($0.aspect))", row: $0.row)
+            }
+            let subSection = DetailSection(
+                title: L("大運宮引動的大運宮", "Luck palaces triggered", "Palacios del pilar activados", "Palazzi del pilastro attivati"),
+                note: L("大運 \(a.aspect)宮・\(Palace.name(a.aspect))：此大運十二宮中果或因為 \(a.aspect) 者被引動",
+                        "Pillar palace \(a.aspect) · \(Palace.name(a.aspect)): pillar palaces whose effect or cause is \(a.aspect) are triggered",
+                        "Palacio del pilar \(a.aspect) · \(Palace.name(a.aspect)): se activan los palacios del pilar cuyo efecto o causa es \(a.aspect)",
+                        "Palazzo del pilastro \(a.aspect) · \(Palace.name(a.aspect)): si attivano i palazzi del pilastro il cui effetto o causa è \(a.aspect)"),
+                items: subItems
+            )
+            return TriggerItem(label: "\(a.aspect) \(Palace.name(a.aspect))", row: a.row, sections: [subSection])
         }
         return [
             DetailSection(title: L("大運引動的本命宮", "Natal palaces triggered", "Palacios natales activados", "Palazzi natali attivati"),
@@ -422,7 +437,7 @@ struct DetailSheet: View {
                                 .background(Capsule().fill(Z.orange))
                             ForEach(sec.items) { it in
                                 SimpleRow(label: it.label, row: it.row) {
-                                    sub = RowDetail(title: "\(detail.title) · \(it.label)", row: it.row)
+                                    sub = RowDetail(title: "\(detail.title) · \(it.label)", row: it.row, sections: it.sections)
                                 }
                             }
                         }
