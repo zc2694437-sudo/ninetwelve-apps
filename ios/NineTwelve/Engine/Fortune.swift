@@ -246,21 +246,19 @@ public struct Destiny: Equatable, Sendable {
 
     /// 某年的月運盤。
     ///
-    /// 取該年所屬大運的三柱與該年流年的三柱，年加年、月加月、日加日（十二進制）
-    /// 組成新的三柱，即為該年一月的盤；一月的宮位為流年宮位減一，其後宮位逆序、
-    /// 三柱每月加一。
+    /// 取該年流年三柱化九進制靈數 L，由本命盤第 L 列（index L-1）起作為 1 月，
+    /// 依本命十二宮順序循環 12 個月（直接照搬本命盤整列資料）。
     public func monthChart(year y: Int) -> [MonthRow] {
-        let luck = luckPeriod(containing: y).row
-        let flow = year(y)
-        let base = luck.triple + flow.triple
-        let firstPalace = Num.r12(flow.palace - 1)
-        let rows = ChartEngine.chart(startPalace: firstPalace, firstTriple: base)
-        return rows.enumerated().map { MonthRow(month: $0.offset + 1, row: $0.element) }
+        let startIdx = year(y).triple.lifeNumber - 1
+        return (0..<12).map { i in
+            MonthRow(month: i + 1, row: natalChart[(startIdx + i) % 12])
+        }
     }
 
     public func month(_ m: Int, year y: Int) -> MonthRow {
-        let chart = monthChart(year: y)
-        return chart[(Num.r12(m) - 1)]
+        let startIdx = year(y).triple.lifeNumber - 1
+        let idx = Num.r12(m) - 1
+        return MonthRow(month: idx + 1, row: natalChart[(startIdx + idx) % 12])
     }
 
     // MARK: - 日運

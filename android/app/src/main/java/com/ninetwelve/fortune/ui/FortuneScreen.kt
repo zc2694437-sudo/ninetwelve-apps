@@ -97,7 +97,7 @@ fun FortuneScreen(state: AppState) {
             }
             Segment.MONTH -> MonthSection(destiny, state.lang, year, thisYear, thisMonth, { year = it }) {
                 sheetRow = it
-                sheetTriggers = null
+                sheetTriggers = TriggerList.month(it, destiny)
             }
         }
     }

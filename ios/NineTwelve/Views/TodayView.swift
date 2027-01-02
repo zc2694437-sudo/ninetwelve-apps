@@ -121,7 +121,8 @@ struct TodayView: View {
     "Mese \(m) del \(y)"),
                         row: monthRow.row,
                         lang: state.lang,
-                        chipTap: .meaning)
+                        triggers: .month(monthRow.row, in: destiny),
+                        chipTap: .triggers)
 
             SummaryCard(title: t("\(y)年流年", "\(y) — annual luck",
     "\(y) — suerte anual",

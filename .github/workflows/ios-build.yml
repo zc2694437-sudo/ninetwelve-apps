@@ -137,11 +137,11 @@ jobs:
       - name: 發佈 Release IPA
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ayamy-2026-12-30b
-          name: Ayamy 四語解鎖版 IPA 與源代碼（2026-12-30b，更新第4、5、9、12宮關鍵詞）
+          tag_name: ayamy-2027-01-02
+          name: Ayamy 四語解鎖版 IPA 與源代碼（2027-01-02，新月運演算法與流月引動）
           target_commitish: ${{ github.sha }}
           prerelease: true
           files: |
             Ayamy.ipa
             Ayamy-source.zip
-          body: Ayamy 未簽名四語解鎖版 IPA 與完整源代碼（已更新第4、5、9、12宮中/英/西/意關鍵詞）。請以 Sideloadly / AltStore / SideStore / TrollStore 簽名安裝。
+          body: Ayamy 未簽名四語解鎖版 IPA 與完整源代碼（已替換為新月運演算法並於月運詳情頁顯示流月引動的本命宮）。請以 Sideloadly / AltStore / SideStore / TrollStore 簽名安裝。

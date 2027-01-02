@@ -179,7 +179,8 @@ struct FortuneView: View {
                        lang: state.lang,
                        trailingLabels: months.map { t.month($0.month) },
                        highlightIndex: highlight,
-                       chipTap: .meaning)
+                       triggersFor: { .month(months[$0].row, in: destiny) },
+                       chipTap: .triggers)
         }
     }
 }

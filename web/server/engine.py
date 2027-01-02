@@ -213,14 +213,10 @@ class Destiny:
                 rows.append(next(r for r in self.natal_chart if r["palace"] == palace))
         return rows
 
-    # 月運
+    # 月運：取流年三柱化九進制靈數 L，由本命盤第 L 列起依本命十二宮順序循環 12 個月
     def month_chart(self, year):
-        luck = self.luck_period_containing(year)["row"]
-        flow = self.year_row(year)
-        base = add_triples(tuple(luck["triple"]), tuple(flow["triple"]))
-        first_palace = r12(flow["palace"] - 1)
-        rows = chart(first_palace, base)
-        return [{"month": i + 1, "row": row} for i, row in enumerate(rows)]
+        start_idx = life_number(tuple(self.year_row(year)["triple"])) - 1
+        return [{"month": i + 1, "row": self.natal_chart[(start_idx + i) % 12]} for i in range(12)]
 
     # 日運
     def day_fortune(self, month, day):

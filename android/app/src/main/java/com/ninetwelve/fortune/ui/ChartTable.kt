@@ -255,6 +255,13 @@ data class TriggerList(
             null,
             destiny.triggeredNatalRows(p).map { it.palace to it },
         )
+
+        /** 流月所引動的本命宮位。 */
+        fun month(row: PalaceRow, destiny: Destiny) = TriggerList(
+            Kind.NATAL,
+            null,
+            destiny.triggeredNatalRows(row.palace).map { it.palace to it },
+        )
     }
 }
 

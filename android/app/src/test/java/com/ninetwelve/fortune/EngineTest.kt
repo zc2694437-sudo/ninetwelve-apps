@@ -297,33 +297,53 @@ class EngineTest {
         assertEquals(5, Num.r9(life + Num.digitSum(3) + Num.digitSum(4)))
     }
 
-    // ── 七、月運（文件第 3 頁） ──
+    // ── 七、月運（流年三柱靈數起宮，沿本命十二宮循環） ──
 
     @Test
     fun monthChart2026() {
         val d = Destiny(BirthDate(2006, 1, 14))
         val months = d.monthChart(2026)
-        assertEquals(Triple.of(5, 3, 11), months.first().row.triple)
-        assertEquals(7, months.first().row.palace)
         assertEquals((1..12).toList(), months.map { it.month })
 
         assertChart(
             months.map { it.row },
             listOf(
-                "7宮 5;3;11 壞4因2",
-                "6宮 6;4;12 正12因10",
-                "5宮 7;5;1 壞8因6",
-                "4宮 8;6;2 壞10因8",
-                "3宮 9;7;3 壞12因10",
-                "2宮 10;8;4 好2因12",
-                "1宮 11;9;5 壞4因2",
-                "12宮 12;10;6 壞4因6",
-                "11宮 1;11;7 好6因8",
-                "10宮 2;12;8 壞8因10",
-                "9宮 3;1;9 壞10因12",
-                "8宮 4;2;10 好2因12",
+                "4宮 10;3;7 壞10因5",
+                "3宮 11;4;8 壞12因7",
+                "2宮 12;5;9 好2因9",
+                "1宮 1;6;10 壞11因4",
+                "12宮 2;7;11 正11因7",
+                "11宮 3;8;12 壞8因3",
+                "10宮 4;9;1 好10因5",
+                "9宮 5;10;2 好12因7",
+                "8宮 6;11;3 壞9因2",
+                "7宮 7;12;4 壞4因11",
+                "6宮 8;1;5 正5因7",
+                "5宮 9;2;6 壞3因8",
             ),
         )
+        assertEquals(
+            listOf("1宮 壞11因4", "7宮 壞4因11"),
+            d.triggeredNatalRows(months[0].row.palace).map { "${it.palace}宮 ${it.reading.display}" },
+        )
+        assertEquals(0, d.triggeredNatalRows(months[10].row.palace).size)
+
+        val m2024 = d.monthChart(2024)
+        assertEquals(
+            listOf("1宮 壞11因4", "12宮 正11因7", "11宮 壞8因3", "10宮 好10因5"),
+            m2024.take(4).map { "${it.row.palace}宮 ${it.row.reading.display}" },
+        )
+        val m2027Jan = d.month(1, 2027).row
+        assertEquals("1宮 壞11因4", "${m2027Jan.palace}宮 ${m2027Jan.reading.display}")
+        assertEquals(0, d.triggeredNatalRows(m2027Jan.palace).size)
+
+        val d2 = Destiny(BirthDate(2007, 1, 23))
+        assertEquals("4宮 好8因12", "${d2.month(1, 2026).row.palace}宮 ${d2.month(1, 2026).row.reading.display}")
+        assertEquals("1宮 好2因6", "${d2.month(1, 2027).row.palace}宮 ${d2.month(1, 2027).row.reading.display}")
+        assertEquals("1宮 好2因6", "${d2.month(1, 2028).row.palace}宮 ${d2.month(1, 2028).row.reading.display}")
+
+        val d3 = Destiny(BirthDate(2008, 6, 20))
+        assertEquals("1宮 壞2因9", "${d3.month(1, 2027).row.palace}宮 ${d3.month(1, 2027).row.reading.display}")
     }
 
     // ── 八、合盤（文件第 4 頁） ──

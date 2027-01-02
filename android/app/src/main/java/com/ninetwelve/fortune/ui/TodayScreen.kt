@@ -203,7 +203,7 @@ fun TodayScreen(state: AppState) {
             lang = lang,
             onClick = {
                 sheetRow = monthRow
-                sheetTriggers = null
+                sheetTriggers = TriggerList.month(monthRow, destiny)
             },
         )
 

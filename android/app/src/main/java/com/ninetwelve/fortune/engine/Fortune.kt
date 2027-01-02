@@ -219,16 +219,19 @@ class Destiny(
             }
         }
 
+    /** 月運：取流年三柱化九進制靈數 L，由本命盤第 L 列起依本命十二宮順序循環 12 個月。 */
     fun monthChart(y: Int): List<MonthRow> {
-        val luck = luckPeriod(y).row
-        val flow = year(y)
-        val base = luck.triple + flow.triple
-        val firstPalace = Num.r12(flow.palace - 1)
-        return ChartEngine.chart(startPalace = firstPalace, firstTriple = base)
-            .mapIndexed { i, row -> MonthRow(month = i + 1, row = row) }
+        val startIdx = year(y).triple.lifeNumber - 1
+        return (0 until 12).map { i ->
+            MonthRow(month = i + 1, row = natalChart[(startIdx + i) % 12])
+        }
     }
 
-    fun month(m: Int, y: Int): MonthRow = monthChart(y)[Num.r12(m) - 1]
+    fun month(m: Int, y: Int): MonthRow {
+        val startIdx = year(y).triple.lifeNumber - 1
+        val idx = Num.r12(m) - 1
+        return MonthRow(month = idx + 1, row = natalChart[(startIdx + idx) % 12])
+    }
 
     // ── 日運 ──
 

@@ -363,6 +363,12 @@ struct TriggerList {
         TriggerList(kind: .natal,
                     items: destiny.triggeredNatalRows(for: p).map { (palace: $0.palace, row: $0) })
     }
+
+    /// 流月所引動的本命宮位。
+    static func month(_ row: PalaceRow, in destiny: Destiny) -> TriggerList {
+        TriggerList(kind: .natal,
+                    items: destiny.triggeredNatalRows(forPalace: row.palace).map { (palace: $0.palace, row: $0) })
+    }
 }
 
 /// 引動的那幾宮。每一項可點開看那一宮的詳情。
