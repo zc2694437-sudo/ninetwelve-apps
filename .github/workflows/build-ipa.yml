@@ -64,11 +64,11 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: myama-2027-01-02
-          name: Myama (HollowFate) IPA 與源代碼（2027-01-02，新月運演算法與流月引動）
+          tag_name: myama-2027-01-02b
+          name: Myama (HollowFate) IPA 與源代碼（2027-01-02b，新月運＋新大運十二宮與內部引動）
           target_commitish: ${{ github.sha }}
           prerelease: true
           files: |
             dist/Myama-HollowFate.ipa
             dist/Myama-source.zip
-          body: Myama (HollowFate) 未簽名 IPA 與完整源代碼（已替換為新月運演算法並於月運詳情頁顯示流月引動的本命宮）。請以 Sideloadly / AltStore / TrollStore 簽名安裝。
+          body: Myama (HollowFate) 未簽名 IPA 與完整源代碼（已替換為新月運演算法與流月引動、新大運十二宮與方法 B 大運盤內部引動）。請以 Sideloadly / AltStore / TrollStore 簽名安裝。

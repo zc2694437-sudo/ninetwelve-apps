@@ -220,15 +220,16 @@ struct LuckAspectsView: View {
                         }
                         .buttonStyle(PressStyle())
 
-                        ForEach(aspects) { a in
+                        ForEach(Array(aspects.enumerated()), id: \.element.id) { idx, a in
                             NavigationLink {
                                 RowDetailView(row: a.row, displayPalace: a.aspect,
-                                              context: t("第\(a.aspect)個方面", "Aspect \(a.aspect)", "Aspecto \(a.aspect)", "Aspetto \(a.aspect)"))
+                                              triggers: .luckAspect(a.aspect, in: aspects, span: period.span, destiny: destiny),
+                                              context: t("大運 \(a.aspect)宮", "Pillar Palace \(a.aspect)", "Palacio del pilar \(a.aspect)", "Palazzo del pilastro \(a.aspect)"))
                             } label: {
                                 RowLine(row: a.row, lang: state.lang, palace: a.aspect, accent: Z.orange)
                             }
                             .buttonStyle(PressStyle())
-                            .popIn(Double(a.aspect) * 0.03)
+                            .popIn(Double(idx) * 0.03)
                         }
                     }
                     .padding(16)

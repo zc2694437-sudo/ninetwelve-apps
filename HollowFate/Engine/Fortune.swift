@@ -192,23 +192,25 @@ public struct Destiny: Equatable, Sendable {
         return LuckPeriod(startYear: start, endYear: start + 8, row: self.year(start))
     }
 
-    // MARK: - 大運的十二個方面
+    // MARK: - 大運十二宮
 
-    /// 某個大運裡的十二個方面。
+    /// 某個大運的十二宮盤。
     ///
-    /// 以該大運「最後一年」的年運為第一宮，往下接滿十二宮；
-    /// 第 N 宮即以第 N 宮的含義去讀。
+    /// 以該大運起始年三柱化九進制靈數 L 為第 1 宮，宮位逆排、三柱順推排完 12 宮。
     public func luckAspects(containing year: Int) -> [LuckAspect] {
         let period = luckPeriod(containing: year)
-        let start = rowIndex(forYear: period.endYear)
-        return (0..<12).map { i in
-            LuckAspect(aspect: i + 1, row: natalChart[(start + i) % 12])
-        }
+        let rows = ChartEngine.chart(startPalace: period.row.triple.lifeNumber, firstTriple: period.row.triple)
+        return rows.map { LuckAspect(aspect: $0.palace, row: $0) }
     }
 
     // MARK: - 引動
 
-    /// 某一年的流年所引動的大運方面（該年所屬大運的十二方面中，因或果落在流年所走那一宮的各項）。
+    /// 大運十二宮內部引動（方法 B）：在該段大運十二宮中，因或果落在該宮位者（含本宮）。
+    public func triggeredAspects(in aspects: [LuckAspect], forPalace palace: Int) -> [LuckAspect] {
+        aspects.filter { $0.row.reading.touches(palace) }
+    }
+
+    /// 某一年的流年所引動的大運方面（該年所屬大運的十二宮中，因或果落在流年所走那一宮的各項）。
     public func triggeredAspects(forYear y: Int) -> [LuckAspect] {
         let palace = year(y).palace
         return luckAspects(containing: y).filter { $0.row.reading.touches(palace) }

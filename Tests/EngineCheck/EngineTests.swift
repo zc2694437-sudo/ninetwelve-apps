@@ -167,45 +167,60 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(d.luckPeriod(containing: 2036).startYear, 2028)
     }
 
-    /// 大運十二方面：以該段最後一年的年運為第一宮，往下接滿十二宮。
+    /// 大運十二宮：以該段起始年三柱靈數 L 為第 1 宮，宮位逆排、三柱順推排完 12 宮，並檢驗方法 B 內部引動。
     func testLuckAspects() {
         let d = Destiny(birth: BirthDate(year: 2006, month: 1, day: 14))
-        let aspects = d.luckAspects(containing: 2026)   // 2019–2027，末年 2027
 
-        XCTAssertEqual(aspects.map { $0.aspect }, Array(1...12))
-        XCTAssertEqual(aspects.map { line($0.row) }, [
-            "7宮 7;12;4 壞4因11",
-            "6宮 8;1;5 正5因7",
-            "5宮 9;2;6 壞3因8",
-            "4宮 10;3;7 壞10因5",
-            "3宮 11;4;8 壞12因7",
-            "2宮 12;5;9 好2因9",
-            "1宮 1;6;10 壞11因4",
-            "12宮 2;7;11 正11因7",
-            "11宮 3;8;12 壞8因3",
-            "10宮 4;9;1 好10因5",
-            "9宮 5;10;2 好12因7",
-            "8宮 6;11;3 壞9因2",
+        // 2019–2027（起始年 3宮 11;4;8 → 靈數 5）
+        let a1 = d.luckAspects(containing: 2026)
+        XCTAssertEqual(a1.map { "\($0.aspect)宮 \($0.row.reading.display)" }, [
+            "5宮 壞12因7", "4宮 好2因9", "3宮 壞11因4", "2宮 正11因7", "1宮 壞8因3", "12宮 好10因5",
+            "11宮 好12因7", "10宮 壞9因2", "9宮 壞4因11", "8宮 正5因7", "7宮 壞3因8", "6宮 壞10因5",
         ])
+        XCTAssertEqual(d.luckAspects(containing: 2019).map { line($0.row) }, a1.map { line($0.row) })
+        XCTAssertEqual(d.triggeredAspects(in: a1, forPalace: 5).map { "\($0.aspect)宮 \($0.row.reading.display)" },
+                       ["12宮 好10因5", "8宮 正5因7", "6宮 壞10因5"])
+        XCTAssertEqual(d.triggeredAspects(in: a1, forPalace: 10).map { "\($0.aspect)宮 \($0.row.reading.display)" },
+                       ["12宮 好10因5", "6宮 壞10因5"])
+        XCTAssertEqual(d.triggeredAspects(in: a1, forPalace: 3).map { "\($0.aspect)宮 \($0.row.reading.display)" },
+                       ["1宮 壞8因3", "7宮 壞3因8"])
+        XCTAssertTrue(d.triggeredAspects(in: a1, forPalace: 1).isEmpty)
+        XCTAssertTrue(d.triggeredAspects(in: a1, forPalace: 6).isEmpty)
 
-        // 第一宮就是該段最後一年的流年
-        XCTAssertEqual(line(aspects[0].row), line(d.year(2027)))
-        // 同一段大運裡，任一年問出來的結果都一樣
-        XCTAssertEqual(d.luckAspects(containing: 2019).map { line($0.row) },
-                       aspects.map { line($0.row) })
+        // 2028–2036（起始年 6宮 8;1;5 → 靈數 5）
+        let a2 = d.luckAspects(containing: 2029)
+        XCTAssertEqual(a2.map { "\($0.aspect)宮 \($0.row.reading.display)" }, [
+            "5宮 正5因7", "4宮 壞3因8", "3宮 壞10因5", "2宮 壞12因7", "1宮 好2因9", "12宮 壞11因4",
+            "11宮 正11因7", "10宮 壞8因3", "9宮 好10因5", "8宮 好12因7", "7宮 壞9因2", "6宮 壞4因11",
+        ])
+        XCTAssertEqual(d.triggeredAspects(in: a2, forPalace: 9).map { "\($0.aspect)宮 \($0.row.reading.display)" },
+                       ["1宮 好2因9", "7宮 壞9因2"])
+        XCTAssertEqual(d.triggeredAspects(in: a2, forPalace: 5).map { "\($0.aspect)宮 \($0.row.reading.display)" },
+                       ["5宮 正5因7", "3宮 壞10因5", "9宮 好10因5"])
+        XCTAssertTrue(d.triggeredAspects(in: a2, forPalace: 1).isEmpty)
+        XCTAssertTrue(d.triggeredAspects(in: a2, forPalace: 6).isEmpty)
+
+        // 2007-01-23｜2019–2027（起始年 4宮 12;4;8 → 靈數 6）
+        let d2 = Destiny(birth: BirthDate(year: 2007, month: 1, day: 23))
+        let a3 = d2.luckAspects(containing: 2019)
+        XCTAssertEqual(a3.prefix(6).map { "\($0.aspect)宮 \($0.row.reading.display)" }, [
+            "6宮 好8因12", "5宮 正9因12", "4宮 好4因12", "3宮 好2因6", "2宮 壞8因4", "1宮 好6因10",
+        ])
+        XCTAssertEqual(d2.triggeredAspects(in: a3, forPalace: 6).map { "\($0.aspect)宮 \($0.row.reading.display)" },
+                       ["3宮 好2因6", "1宮 好6因10", "9宮 好6因2", "7宮 壞10因6"])
     }
 
-    /// 引動：流年走幾宮，引動所屬大運十二方面裡因或果落在那一宮的各項；
+    /// 引動：流年走幾宮，引動所屬大運十二宮裡因或果落在那一宮的各項；
     /// 大運走幾宮，引動本命盤裡因或果落在那一宮的各列。
     func testTriggers() {
         let d = Destiny(birth: BirthDate(year: 2006, month: 1, day: 14))
         func asp(_ y: Int) -> [String] {
             d.triggeredAspects(forYear: y).map { "\($0.aspect) \($0.row.reading.display)" }
         }
-        XCTAssertEqual(asp(2025), ["6 好2因9", "12 壞9因2"])
-        XCTAssertEqual(asp(2026), ["3 壞3因8", "9 壞8因3"])
-        XCTAssertEqual(asp(2027), ["2 正5因7", "5 壞12因7", "8 正11因7", "11 好12因7"])
-        XCTAssertEqual(asp(2029), ["1 好10因5", "5 正5因7", "7 壞10因5"])
+        XCTAssertEqual(asp(2025), ["4 好2因9", "10 壞9因2"])
+        XCTAssertEqual(asp(2026), ["1 壞8因3", "7 壞3因8"])
+        XCTAssertEqual(asp(2027), ["5 壞12因7", "2 正11因7", "11 好12因7", "8 正5因7"])
+        XCTAssertEqual(asp(2029), ["5 正5因7", "3 壞10因5", "9 好10因5"])
 
         // 流年引動本命盤（因或果落在流年那一宮，含該宮本身）
         func yearNatal(_ y: Int) -> [String] {

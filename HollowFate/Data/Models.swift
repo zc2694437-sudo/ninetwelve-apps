@@ -118,6 +118,12 @@ struct TriggerList {
         TriggerList(kind: .natal,
                     items: destiny.triggeredNatalRows(forPalace: row.palace).map { TriggerItem(palace: $0.palace, row: $0) })
     }
+
+    /// 大運十二宮內某一宮所引動的大運宮位（方法 B）。
+    static func luckAspect(_ palace: Int, in aspects: [LuckAspect], span: String, destiny: Destiny) -> TriggerList {
+        TriggerList(kind: .luckAspects, span: span,
+                    items: destiny.triggeredAspects(in: aspects, forPalace: palace).map { TriggerItem(palace: $0.aspect, row: $0.row) })
+    }
 }
 
 /// 引動裡的一項。
