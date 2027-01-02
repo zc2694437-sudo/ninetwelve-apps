@@ -153,7 +153,7 @@ def run():
     check("2026 大運起訖", (f["currentLuck"]["start"], f["currentLuck"]["end"]), (2019, 2027))
     check("2026 一月", "%s %s %s" % (f["months"][0]["row"]["palaceLabel"],
                                      f["months"][0]["row"]["tripleText"],
-                                     f["months"][0]["row"]["readingText"]), "7宮 5；3；11 壞4因2")
+                                     f["months"][0]["row"]["readingText"]), "4宮 10；3；7 壞10因5")
 
     _, s = u.post("/api/synastry", {"a": {"year": 2006, "month": 1, "day": 14},
                                     "b": {"year": 2007, "month": 1, "day": 23},

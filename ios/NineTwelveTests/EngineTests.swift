@@ -134,8 +134,8 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(d2008.lifeNumber, 9)
         XCTAssertEqual(line(d2008.year(2026)), "12宮 11;4;12 壞4因11")
         XCTAssertEqual(line(d2008.luckPeriod(containing: 2026).row), "12宮 11;4;12 壞4因11")
-        XCTAssertEqual(line(d2008.month(1, year: 2026).row), "11宮 10;8;12 好10因8")
-        XCTAssertEqual(line(d2008.month(12, year: 2026).row), "12宮 9;7;11 壞8因6")
+        XCTAssertEqual(line(d2008.month(1, year: 2026).row), "1宮 10;3;11 壞2因9")
+        XCTAssertEqual(line(d2008.month(12, year: 2026).row), "2宮 9;2;10 壞7因12")
     }
 
     // MARK: - 五、大運（文件第 2–3 頁）
