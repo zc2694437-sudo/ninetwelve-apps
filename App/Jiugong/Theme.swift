@@ -170,4 +170,8 @@ struct RowPick: Identifiable {
     let id = UUID()
     let title: String
     let row: Row
+    var customEchoes: [Row]? = nil
+    var echoTitle: String? = nil
+    var echoSub: String? = nil
+    var echoItemPrefix: String = "本命"
 }

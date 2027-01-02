@@ -33,6 +33,37 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(p.map(\.span), ["2006–2009", "2010–2018", "2019–2027", "2028–2036"])
         XCTAssertEqual(p.map(\.row.text), ["4宮 壞10因5", "12宮 正11因7", "3宮 壞12因7", "6宮 正5因7"])
         XCTAssertEqual(me.luckPeriod(for: 2026).span, "2019–2027")
+
+        // 2006-01-14｜2019–2027 大運十二宮 + 方法 B 內部引動
+        let lc1 = me.luckChart(for: 2026)
+        XCTAssertEqual(lc1.map(\.text), [
+            "5宮 壞12因7", "4宮 好2因9", "3宮 壞11因4", "2宮 正11因7", "1宮 壞8因3", "12宮 好10因5",
+            "11宮 好12因7", "10宮 壞9因2", "9宮 壞4因11", "8宮 正5因7", "7宮 壞3因8", "6宮 壞10因5",
+        ])
+        XCTAssertEqual(me.triggered(in: lc1, by: 5).map(\.text), ["12宮 好10因5", "8宮 正5因7", "6宮 壞10因5"])
+        XCTAssertEqual(me.triggered(in: lc1, by: 10).map(\.text), ["12宮 好10因5", "6宮 壞10因5"])
+        XCTAssertEqual(me.triggered(in: lc1, by: 3).map(\.text), ["1宮 壞8因3", "7宮 壞3因8"])
+        XCTAssertTrue(me.triggered(in: lc1, by: 1).isEmpty)
+        XCTAssertTrue(me.triggered(in: lc1, by: 6).isEmpty)
+
+        // 2006-01-14｜2028–2036 大運十二宮 + 方法 B 內部引動
+        let lc2 = me.luckChart(for: 2029)
+        XCTAssertEqual(lc2.map(\.text), [
+            "5宮 正5因7", "4宮 壞3因8", "3宮 壞10因5", "2宮 壞12因7", "1宮 好2因9", "12宮 壞11因4",
+            "11宮 正11因7", "10宮 壞8因3", "9宮 好10因5", "8宮 好12因7", "7宮 壞9因2", "6宮 壞4因11",
+        ])
+        XCTAssertEqual(me.triggered(in: lc2, by: 9).map(\.text), ["1宮 好2因9", "7宮 壞9因2"])
+        XCTAssertEqual(me.triggered(in: lc2, by: 5).map(\.text), ["5宮 正5因7", "3宮 壞10因5", "9宮 好10因5"])
+        XCTAssertTrue(me.triggered(in: lc2, by: 1).isEmpty)
+        XCTAssertTrue(me.triggered(in: lc2, by: 6).isEmpty)
+
+        // 2007-01-23｜2019–2027 大運十二宮 + 方法 B 內部引動
+        let d2 = Destiny(BirthDate(year: 2007, month: 1, day: 23))
+        let lc3 = d2.luckChart(for: 2019)
+        XCTAssertEqual(Array(lc3.prefix(6)).map(\.text), [
+            "6宮 好8因12", "5宮 正9因12", "4宮 好4因12", "3宮 好2因6", "2宮 壞8因4", "1宮 好6因10",
+        ])
+        XCTAssertEqual(d2.triggered(in: lc3, by: 6).map(\.text), ["3宮 好2因6", "1宮 好6因10", "9宮 好6因2", "7宮 壞10因6"])
     }
 
     func testMonth() {

@@ -152,7 +152,9 @@ struct RowDetail: View {
     var body: some View {
         let r = pick.row
         let v = r.reading.verdict
-        let echoes = destiny.triggered(by: r.palace)
+        let echoes = pick.customEchoes ?? destiny.triggered(by: r.palace)
+        let echoTitle = pick.echoTitle ?? "引　動"
+        let echoSub = pick.echoSub ?? "本命中果或因落在\(r.palace)宮的列"
 
         ZStack {
             Backdrop()
@@ -182,10 +184,12 @@ struct RowDetail: View {
                     .card()
 
                     if !echoes.isEmpty {
-                        SectionTitle(title: "引　動", sub: "本命中果或因落在\(r.palace)宮的列")
+                        SectionTitle(title: echoTitle, sub: echoSub)
                         VStack(spacing: 0) {
                             ForEach(echoes) { e in
-                                Button { nested = RowPick(title: "本命 \(e.palace)宮", row: e) } label: { RowLine(row: e) }
+                                Button {
+                                    nested = RowPick(title: "\(pick.echoItemPrefix) \(e.palace)宮", row: e, customEchoes: pick.customEchoes != nil ? [] : nil)
+                                } label: { RowLine(row: e) }
                                     .buttonStyle(.plain)
                                 if e.id != echoes.last?.id { Hairline() }
                             }

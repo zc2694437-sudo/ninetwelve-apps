@@ -90,7 +90,7 @@ struct FlowView: View {
 
                 let echoes = destiny.triggered(by: luck.row.palace)
                 if !echoes.isEmpty {
-                    SectionTitle(title: "大運引動", sub: "本命中因果落在\(luck.row.palace)宮的列")
+                    SectionTitle(title: "大運引動", sub: "本命中果或因落在\(luck.row.palace)宮的列")
                     VStack(spacing: 0) {
                         ForEach(echoes) { e in
                             Button { pick = RowPick(title: "大運引動 · 本命 \(e.palace)宮", row: e) } label: { RowLine(row: e) }
@@ -100,6 +100,27 @@ struct FlowView: View {
                     }
                     .card()
                 }
+
+                let luckRows = destiny.luckChart(for: year)
+                SectionTitle(title: "大運十二宮", sub: "\(luck.span) · 靈數 \(luck.row.triple.lifeNumber)宮起")
+                VStack(spacing: 0) {
+                    ForEach(luckRows) { lr in
+                        Button {
+                            let sub = destiny.triggered(in: luckRows, by: lr.palace)
+                            pick = RowPick(
+                                title: "大運 \(luck.span) · \(lr.palace)宮",
+                                row: lr,
+                                customEchoes: sub,
+                                echoTitle: "大運宮引動的大運宮",
+                                echoSub: "此大運十二宮中果或因落在\(lr.palace)宮的列",
+                                echoItemPrefix: "大運"
+                            )
+                        } label: { RowLine(row: lr) }
+                            .buttonStyle(.plain)
+                        if lr.id != luckRows.last?.id { Hairline() }
+                    }
+                }
+                .card()
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 30)

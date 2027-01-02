@@ -171,6 +171,17 @@ public struct Destiny {
         return list
     }
 
+    /// 大運十二宮：以大運起始年三柱化九進制靈數 L 為第 1 宮，宮位逆排、三柱順推排完 12 宮。
+    public func luckChart(for y: Int) -> [Row] {
+        let p = luckPeriod(for: y)
+        return Chart.rows(start: p.row.triple.lifeNumber, first: p.row.triple)
+    }
+
+    /// 大運十二宮內部引動（方法 B）：在指定盤中，果或因等於該宮位者（含本宮）。
+    public func triggered(in chart: [Row], by palace: Int) -> [Row] {
+        chart.filter { $0.reading.result == palace || $0.reading.cause == palace }
+    }
+
     // MARK: 流月：取流年三柱化九進制靈數 L，由本命盤第 L 列起依本命十二宮順序循環 12 個月。
     public func monthChart(_ y: Int) -> [Row] {
         let startIdx = annual(y).triple.lifeNumber - 1
