@@ -68,7 +68,7 @@ struct FlowView: View {
                 }
                 .card()
 
-                SectionTitle(title: "十二流月", sub: "\(luck.row.triple.text) ＋ \(yr.triple.text)")
+                SectionTitle(title: "十二流月", sub: "流年靈數 \(yr.triple.lifeNumber) · 本命第 \(yr.triple.lifeNumber) 列起")
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
                     ForEach(months) { r in
                         let m = r.index + 1

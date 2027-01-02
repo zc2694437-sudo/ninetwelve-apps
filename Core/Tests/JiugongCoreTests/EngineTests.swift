@@ -36,11 +36,33 @@ final class EngineTests: XCTestCase {
     }
 
     func testMonth() {
-        XCTAssertEqual(me.monthChart(2026).map(\.text), [
-            "7宮 壞4因2", "6宮 正12因10", "5宮 壞8因6", "4宮 壞10因8", "3宮 壞12因10", "2宮 好2因12",
-            "1宮 壞4因2", "12宮 壞4因6", "11宮 好6因8", "10宮 壞8因10", "9宮 壞10因12", "8宮 好2因12",
+        // 2006-01-14 2026 年：流年 8宮 (6;11;3) → 流年靈數 2 → 本命第 2 列起
+        let m2026 = me.monthChart(2026)
+        XCTAssertEqual(m2026.map(\.text), [
+            "4宮 壞10因5", "3宮 壞12因7", "2宮 好2因9", "1宮 壞11因4", "12宮 正11因7", "11宮 壞8因3",
+            "10宮 好10因5", "9宮 好12因7", "8宮 壞9因2", "7宮 壞4因11", "6宮 正5因7", "5宮 壞3因8",
         ])
-        XCTAssertEqual(me.month(1, of: 2026).triple, Triple(5, 3, 11))
+        XCTAssertEqual(me.month(1, of: 2026).triple, Triple(10, 3, 7))
+        XCTAssertEqual(me.triggered(by: m2026[0].palace).map(\.text), ["1宮 壞11因4", "7宮 壞4因11"])
+        XCTAssertTrue(me.triggered(by: m2026[10].palace).isEmpty)
+
+        // 2006-01-14 2024 年：流年靈數 5 → 第 5 列起
+        XCTAssertEqual(Array(me.monthChart(2024).prefix(4)).map(\.text), [
+            "1宮 壞11因4", "12宮 正11因7", "11宮 壞8因3", "10宮 好10因5",
+        ])
+        // 2006-01-14 2027 年：流年靈數 5 → 1月 1宮 壞11因4（無引動）
+        XCTAssertEqual(me.month(1, of: 2027).text, "1宮 壞11因4")
+        XCTAssertTrue(me.triggered(by: me.month(1, of: 2027).palace).isEmpty)
+
+        // 2007-01-23
+        let d2 = Destiny(BirthDate(year: 2007, month: 1, day: 23))
+        XCTAssertEqual(d2.month(1, of: 2026).text, "4宮 好8因12")
+        XCTAssertEqual(d2.month(1, of: 2027).text, "1宮 好2因6")
+        XCTAssertEqual(d2.month(1, of: 2028).text, "1宮 好2因6")
+
+        // 2008-06-20
+        let d3 = Destiny(BirthDate(year: 2008, month: 6, day: 20))
+        XCTAssertEqual(d3.month(1, of: 2027).text, "1宮 壞2因9")
     }
 
     func testDay() {

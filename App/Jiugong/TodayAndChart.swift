@@ -147,11 +147,12 @@ struct ChartView: View {
 struct RowDetail: View {
     let pick: RowPick
     let destiny: Destiny
+    @State private var nested: RowPick?
 
     var body: some View {
         let r = pick.row
         let v = r.reading.verdict
-        let echoes = destiny.triggered(by: r.palace).filter { $0.palace != r.palace }
+        let echoes = destiny.triggered(by: r.palace)
 
         ZStack {
             Backdrop()
@@ -181,10 +182,11 @@ struct RowDetail: View {
                     .card()
 
                     if !echoes.isEmpty {
-                        SectionTitle(title: "引　動", sub: "本命中因果落在\(r.palace)宮的列")
+                        SectionTitle(title: "引　動", sub: "本命中果或因落在\(r.palace)宮的列")
                         VStack(spacing: 0) {
                             ForEach(echoes) { e in
-                                RowLine(row: e)
+                                Button { nested = RowPick(title: "本命 \(e.palace)宮", row: e) } label: { RowLine(row: e) }
+                                    .buttonStyle(.plain)
                                 if e.id != echoes.last?.id { Hairline() }
                             }
                         }
@@ -198,6 +200,7 @@ struct RowDetail: View {
                 .padding(.bottom, 30)
             }
         }
+        .sheet(item: $nested) { RowDetail(pick: $0, destiny: destiny) }
     }
 
     private func facet(_ tag: String, _ p: Int, _ note: String) -> some View {

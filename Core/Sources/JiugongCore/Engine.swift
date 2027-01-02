@@ -171,12 +171,20 @@ public struct Destiny {
         return list
     }
 
-    // MARK: 流月：大運三柱 + 流年三柱，由「流年宮 − 1」起排，第一列即 1 月。
+    // MARK: 流月：取流年三柱化九進制靈數 L，由本命盤第 L 列起依本命十二宮順序循環 12 個月。
     public func monthChart(_ y: Int) -> [Row] {
-        let yr = annual(y)
-        return Chart.rows(start: Num.r12(yr.palace - 1), first: luckPeriod(for: y).row.triple + yr.triple)
+        let startIdx = annual(y).triple.lifeNumber - 1
+        return (0..<12).map { i in
+            let src = natal[(startIdx + i) % 12]
+            return Row(index: i, palace: src.palace, triple: src.triple, reading: src.reading)
+        }
     }
-    public func month(_ m: Int, of y: Int) -> Row { monthChart(y)[Num.r12(m) - 1] }
+    public func month(_ m: Int, of y: Int) -> Row {
+        let startIdx = annual(y).triple.lifeNumber - 1
+        let idx = Num.r12(m) - 1
+        let src = natal[(startIdx + idx) % 12]
+        return Row(index: idx, palace: src.palace, triple: src.triple, reading: src.reading)
+    }
 
     // MARK: 日運
     /// 白天（十二進制）
