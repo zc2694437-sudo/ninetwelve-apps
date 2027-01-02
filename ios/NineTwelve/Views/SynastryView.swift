@@ -69,7 +69,6 @@ struct SynastryView: View {
                 .padding(16)
             }
             .scrollIndicators(.hidden)
-            .noTopScrollBar()
             .background(PageBackground())
             #if DEBUG
             // 自動截圖用：帶 -uiDemo YES 時直接排一個示範合盤

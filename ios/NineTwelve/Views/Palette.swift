@@ -74,35 +74,6 @@ struct PageBackground: View {
     }
 }
 
-extension View {
-    /// 讓 ScrollView／List 與頂部導覽列安全區保持分離（比照「運程」頁），
-    /// 往下滑動時頂部不會出現白色霧面或漸層擋塊，內容在標題下方乾淨裁切，
-    /// 同時保留底部分頁列的原生效果。
-    func noTopScrollBar() -> some View {
-        VStack(spacing: 0) {
-            Color.clear.frame(height: 1)
-            self
-                .modifier(NoTopScrollEdgeEffect())
-                .clipped()
-        }
-        .toolbarBackground(.hidden, for: .navigationBar)
-    }
-}
-
-private struct NoTopScrollEdgeEffect: ViewModifier {
-    func body(content: Content) -> some View {
-        #if compiler(>=6.2)
-        if #available(iOS 26.0, *) {
-            content.scrollEdgeEffectHidden(true, for: .top)
-        } else {
-            content
-        }
-        #else
-        content
-        #endif
-    }
-}
-
 /// 區塊標題。
 struct SectionLabel: View {
     let text: String

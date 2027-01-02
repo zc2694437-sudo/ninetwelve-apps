@@ -74,8 +74,7 @@ struct FortuneView: View {
                     if let destiny = state.destiny {
                         LuckAspectsView(period: p,
                                         aspects: destiny.luckAspects(containing: p.startYear),
-                                        lang: state.lang,
-                                        periodTriggers: .luck(p, in: destiny))
+                                        lang: state.lang)
                     }
                 }
             }

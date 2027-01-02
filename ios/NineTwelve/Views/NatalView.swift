@@ -85,7 +85,6 @@ struct NatalView: View {
             }
             #endif
             }
-            .noTopScrollBar()
             .background(PageBackground())
             .navigationTitle(t("命盤", "Chart",
     "Carta",

@@ -8,46 +8,14 @@ struct LuckAspectsView: View {
     let period: LuckPeriod
     let aspects: [LuckAspect]
     let lang: Lang
-    /// 點開最上面那張卡時，詳情頁要列出的引動。
-    var periodTriggers: TriggerList? = nil
 
     @Environment(\.dismiss) private var dismiss
-    @State private var showingPeriod = false
 
     private var t: T { T(lang) }
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
             VStack(alignment: .leading, spacing: 14) {
-                Card(title: period.span,
-                     subtitle: t("這一段大運的十二個方面",
-                                 "The twelve aspects of this pillar",
-                                 "Los doce aspectos de este pilar",
-                                 "I dodici aspetti di questo pilastro")) {
-                    HStack(spacing: 12) {
-                        PalaceChip(palace: period.row.palace, lang: lang)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(t.palaceNamed(period.row.palace))
-                                .font(.subheadline.weight(.semibold))
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text(t.triple(period.row.triple))
-                                .font(.system(.caption, design: .rounded))
-                                .monospacedDigit()
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        VerdictBadge(reading: period.row.reading, lang: lang, compact: true)
-                    }
-                }
-                .contentShape(Rectangle())
-                .onTapGesture { showingPeriod = true }
-                .sheet(isPresented: $showingPeriod) {
-                    NavigationStack {
-                        RowDetailView(row: period.row, lang: lang, triggers: periodTriggers)
-                    }
-                    .presentationDetents([.medium, .large])
-                }
-
                 ForEach(aspects) { item in
                     AspectRow(item: item, period: period, allAspects: aspects, lang: lang)
                 }
@@ -55,7 +23,6 @@ struct LuckAspectsView: View {
             .padding(16)
         }
         .scrollIndicators(.hidden)
-        .noTopScrollBar()
         .background(PageBackground())
         .navigationTitle(t("大運十二方面", "Twelve aspects",
                            "Los doce aspectos", "I dodici aspetti"))

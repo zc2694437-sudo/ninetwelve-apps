@@ -137,11 +137,11 @@ jobs:
       - name: 發佈 Release IPA
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ayamy-2027-01-02c
-          name: Ayamy 四語解鎖版 IPA 與源代碼（2027-01-02c，移除頂部捲動白色擋塊）
+          tag_name: ayamy-2027-01-02d
+          name: Ayamy 四語解鎖版 IPA 與源代碼（2027-01-02d，基於舊版移除大運十二方面頂部卡片）
           target_commitish: ${{ github.sha }}
           prerelease: true
           files: |
             Ayamy.ipa
             Ayamy-source.zip
-          body: Ayamy 未簽名四語解鎖版 IPA 與完整源代碼（已含新月運演算法與流月引動、新大運十二宮與方法 B 大運盤內部引動，並移除各頁往下滑動時頂部出現的白色擋塊，比照運程頁表現）。請以 Sideloadly / AltStore / SideStore / TrollStore 簽名安裝。
+          body: Ayamy 未簽名四語解鎖版 IPA 與完整源代碼（基於 2027-01-02b 舊版，移除大運十二方面頂部的大運摘要卡；含新月運演算法與流月引動、新大運十二宮與方法 B 大運盤內部引動）。請以 Sideloadly / AltStore / SideStore / TrollStore 簽名安裝。

@@ -71,45 +71,6 @@ fun LuckAspectsSheet(
                 fontWeight = FontWeight.Bold,
             )
 
-            Card(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable {
-                        sheetRow = period.row to period.row.palace
-                        sheetTriggers = TriggerList.luck(period, destiny)
-                    },
-                title = period.span,
-                subtitle = t(
-                    "這一段大運的十二個方面",
-                    "The twelve aspects of this pillar",
-                    "Los doce aspectos de este pilar",
-                    "I dodici aspetti di questo pilastro",
-                ),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    PalaceChip(period.row.palace, lang, highlighted = true)
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        Text(
-                            t.palaceNamed(period.row.palace),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            t.triple(period.row.triple),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = secondaryText,
-                        )
-                    }
-                    VerdictBadge(period.row.reading, lang, compact = true)
-                }
-            }
-
             aspects.forEach { item ->
                 Column(
                     modifier = Modifier
