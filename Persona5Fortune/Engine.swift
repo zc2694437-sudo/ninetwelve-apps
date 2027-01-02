@@ -405,21 +405,18 @@ struct Destiny: Hashable {
         nameLetterRows(name).map(\.row)
     }
 
-    /// 月運：大運三柱 + 流年三柱，由流年宮位前一宮起排。
+    /// 月運：取流年三柱化九進制靈數 L，由本命盤第 L 列起依本命十二宮順序循環 12 個月。
     func monthChart(year y: Int) -> [MonthRow] {
-        let p = luckPeriod(containing: y)
-        let yr = year(y)
-        let rows = ChartEngine.chart(startPalace: Num.r12(yr.palace - 1), firstTriple: p.row.triple + yr.triple)
-        return rows.enumerated().map { MonthRow(month: $0.offset + 1, row: $0.element) }
+        let startIdx = year(y).triple.lifeNumber - 1
+        return (0..<12).map { i in
+            MonthRow(month: i + 1, row: natalChart[(startIdx + i) % 12])
+        }
     }
 
     func month(_ m: Int, year y: Int) -> MonthRow {
-        let p = luckPeriod(containing: y)
-        let yr = year(y)
+        let startIdx = year(y).triple.lifeNumber - 1
         let idx = Num.r12(m) - 1
-        let t = (p.row.triple + yr.triple).advanced(by: idx)
-        let row = PalaceRow(index: idx, palace: Num.r12(yr.palace - 1 - idx), triple: t, reading: ChartEngine.read(t))
-        return MonthRow(month: idx + 1, row: row)
+        return MonthRow(month: idx + 1, row: natalChart[(startIdx + idx) % 12])
     }
 
     /// 日運

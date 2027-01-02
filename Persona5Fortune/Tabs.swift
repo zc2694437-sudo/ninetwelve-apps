@@ -77,7 +77,7 @@ struct TodayTab: View {
                     }
 
                     summaryCard(Words.monthly, Words.yearMonth(t.year, t.month), mo, Z.lime) {
-                        detail = RowDetail(title: "\(Words.yearMonth(t.year, t.month)) · \(Words.monthly)", row: mo)
+                        detail = RowDetail(title: "\(Words.yearMonth(t.year, t.month)) · \(Words.monthly)", row: mo, sections: Triggers.month(d, mo))
                     }
                     summaryCard(Words.annual, Words.year(t.year), yr, Z.orange) {
                         detail = RowDetail(title: "\(Words.year(t.year)) · \(Words.annual)", row: yr, sections: Triggers.year(d, t.year))
@@ -223,7 +223,7 @@ struct LuckTab: View {
         ForEach(d.monthChart(year: year)) { m in
             SimpleRow(label: Words.monthShort(m.month), row: m.row, palace: m.row.palace,
                       highlight: year == now.year && m.month == now.month) {
-                detail = RowDetail(title: "\(Words.yearMonth(year, m.month)) · \(Words.monthly)", row: m.row)
+                detail = RowDetail(title: "\(Words.yearMonth(year, m.month)) · \(Words.monthly)", row: m.row, sections: Triggers.month(d, m.row))
             }
         }
     }

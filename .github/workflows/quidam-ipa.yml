@@ -64,11 +64,11 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: quidam-2026-12-30b
-          name: Quidam IPA 與源代碼（2026-12-30b，更新第4、5、9、12宮關鍵詞）
+          tag_name: quidam-2027-01-02
+          name: Quidam IPA 與源代碼（2027-01-02，新月運演算法與流月引動）
           target_commitish: ${{ github.sha }}
           prerelease: true
           files: |
             dist/Quidam.ipa
             dist/Quidam-source.zip
-          body: Quidam 未簽名 IPA 與完整源代碼（已更新第4、5、9、12宮中/英/西/意關鍵詞）。請以 Sideloadly / AltStore / TrollStore 簽名安裝。
+          body: Quidam 未簽名 IPA 與完整源代碼（已替換為新月運演算法並於月運詳情頁顯示流月引動的本命宮）。請以 Sideloadly / AltStore / TrollStore 簽名安裝。

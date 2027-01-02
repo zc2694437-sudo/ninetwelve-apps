@@ -305,6 +305,19 @@ enum Triggers {
                               items: items)]
     }
 
+    static func month(_ d: Destiny, _ r: PalaceRow) -> [DetailSection] {
+        let p = r.palace
+        let items = d.triggeredNatalRows(forPalace: p).map {
+            TriggerItem(label: "\($0.palace) \(Palace.name($0.palace))", row: $0)
+        }
+        return [DetailSection(title: L("流月引動的本命宮", "Natal palaces triggered", "Palacios natales activados", "Palazzi natali attivati"),
+                              note: L("流月 \(p)宮・\(Palace.name(p))：本命宮中果或因為 \(p) 者被引動",
+                                      "Monthly palace \(p) · \(Palace.name(p)): natal palaces whose effect or cause is \(p) are triggered",
+                                      "Palacio mensual \(p) · \(Palace.name(p)): se activan los palacios natales cuyo efecto o causa es \(p)",
+                                      "Palazzo mensile \(p) · \(Palace.name(p)): si attivano i palazzi natali il cui effetto o causa è \(p)"),
+                              items: items)]
+    }
+
     static func year(_ d: Destiny, _ y: Int) -> [DetailSection] {
         let yr = d.year(y)
         let items = d.triggeredNatalRows(forYear: y).map { TriggerItem(label: "\($0.palace) \(Palace.name($0.palace))", row: $0) }
