@@ -19,6 +19,7 @@ struct TodayView: View {
                 }
             }
             .scrollIndicators(.hidden)
+            .noTopScrollBar()
             .background(PageBackground())
             .onAppear { isVisible = true }
             .onDisappear { isVisible = false }

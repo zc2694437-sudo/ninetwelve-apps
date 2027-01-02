@@ -120,6 +120,7 @@ struct SettingsView: View {
             }
             .scrollIndicators(.hidden)
             .scrollContentBackground(.hidden)
+            .noTopScrollBar()
             .background(PageBackground())
             .navigationTitle(t("設定", "Settings",
     "Ajustes",
@@ -165,6 +166,7 @@ private struct EditProfileSheet: View {
                 .padding(16)
             }
             .scrollIndicators(.hidden)
+            .noTopScrollBar()
             .background(PageBackground())
             .navigationTitle(t("修改出生資料", "Edit birth details",
     "Editar datos de nacimiento",
@@ -259,6 +261,7 @@ struct MeaningsView: View {
         }
         .scrollIndicators(.hidden)
         .scrollContentBackground(.hidden)
+        .noTopScrollBar()
         .background(PageBackground())
         .searchable(text: $query,
                     prompt: t("搜尋含義，例如：婚姻、正財", "Search meanings, e.g. marriage, wealth",

@@ -55,6 +55,7 @@ struct LuckAspectsView: View {
             .padding(16)
         }
         .scrollIndicators(.hidden)
+        .noTopScrollBar()
         .background(PageBackground())
         .navigationTitle(t("大運十二方面", "Twelve aspects",
                            "Los doce aspectos", "I dodici aspetti"))

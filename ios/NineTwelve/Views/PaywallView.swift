@@ -73,6 +73,7 @@ struct PaywallView: View {
                 .padding(16)
             }
             .scrollIndicators(.hidden)
+            .noTopScrollBar()
             .background(PageBackground())
             .navigationTitle(title)
         }

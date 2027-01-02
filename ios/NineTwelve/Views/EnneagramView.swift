@@ -140,6 +140,7 @@ struct EnneagramDetailView: View {
             .padding(16)
         }
         .scrollIndicators(.hidden)
+        .noTopScrollBar()
         .background(PageBackground())
         .navigationTitle(t("九型人格", "Enneagram", "Eneagrama", "Enneagramma"))
         .navigationBarTitleDisplayMode(.inline)

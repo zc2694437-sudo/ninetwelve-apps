@@ -210,6 +210,7 @@ struct ChipSheetView: View {
             .padding(16)
         }
         .scrollIndicators(.hidden)
+        .noTopScrollBar()
         .background(PageBackground())
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
@@ -312,6 +313,7 @@ struct RowDetailView: View {
             .padding(16)
         }
         .scrollIndicators(.hidden)
+        .noTopScrollBar()
         .background(PageBackground())
         .navigationTitle("\(t.palace(palace)) \(t.reading(row.reading))")
         .navigationBarTitleDisplayMode(.inline)
