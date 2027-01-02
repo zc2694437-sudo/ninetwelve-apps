@@ -39,7 +39,7 @@ struct TodayView: View {
                         title: t("\(m)月月運", "\(t.month(m)) — monthly luck", "\(t.month(m)) — suerte mensual", "\(t.month(m)) — sorte mensile"),
                         caption: t("\(y)年 第\(m)個月", "Month \(m) of \(y)", "Mes \(m) de \(y)", "Mese \(m) del \(y)"),
                         row: monthRow, lang: lang, accent: Z.cyan) {
-                detail = DetailItem(row: monthRow, context: t("\(y)年\(m)月 月運", "\(t.month(m)) \(y)", "\(t.month(m)) \(y)", "\(t.month(m)) \(y)"))
+                detail = DetailItem(row: monthRow, triggers: .month(monthRow, in: destiny), context: t("\(y)年\(m)月 月運", "\(t.month(m)) \(y)", "\(t.month(m)) \(y)", "\(t.month(m)) \(y)"))
             }
             .popIn(0.06)
 

@@ -279,29 +279,51 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(Num.r9(life + Num.digitSum(3) + Num.digitSum(4)), 5)
     }
 
-    // MARK: - 七、月運（文件第 3 頁）
+    // MARK: - 七、月運（流年三柱靈數起宮，沿本命十二宮循環）
 
     func testMonthChart2026() {
         let d = Destiny(birth: BirthDate(year: 2006, month: 1, day: 14))
-        let months = d.monthChart(year: 2026)
-        XCTAssertEqual(months.first?.row.triple, Triple(5, 3, 11))
-        XCTAssertEqual(months.first?.row.palace, 7)
-        XCTAssertEqual(months.map { $0.month }, Array(1...12))
 
-        assertChart(months.map { $0.row }, [
-            "7宮 5;3;11 壞4因2",
-            "6宮 6;4;12 正12因10",
-            "5宮 7;5;1 壞8因6",
-            "4宮 8;6;2 壞10因8",
-            "3宮 9;7;3 壞12因10",
-            "2宮 10;8;4 好2因12",
-            "1宮 11;9;5 壞4因2",
-            "12宮 12;10;6 壞4因6",
-            "11宮 1;11;7 好6因8",
-            "10宮 2;12;8 壞8因10",
-            "9宮 3;1;9 壞10因12",
-            "8宮 4;2;10 好2因12",
+        // 2026：流年 8宮 (6;11;3) → 流年靈數 2 → 本命第 2 列起
+        let m2026 = d.monthChart(year: 2026)
+        XCTAssertEqual(m2026.map { $0.month }, Array(1...12))
+        assertChart(m2026.map { $0.row }, [
+            "4宮 10;3;7 壞10因5",
+            "3宮 11;4;8 壞12因7",
+            "2宮 12;5;9 好2因9",
+            "1宮 1;6;10 壞11因4",
+            "12宮 2;7;11 正11因7",
+            "11宮 3;8;12 壞8因3",
+            "10宮 4;9;1 好10因5",
+            "9宮 5;10;2 好12因7",
+            "8宮 6;11;3 壞9因2",
+            "7宮 7;12;4 壞4因11",
+            "6宮 8;1;5 正5因7",
+            "5宮 9;2;6 壞3因8",
         ])
+        XCTAssertEqual(d.triggeredNatalRows(forPalace: m2026[0].row.palace).map { "\($0.palace)宮 \($0.reading.display)" },
+                       ["1宮 壞11因4", "7宮 壞4因11"])
+        XCTAssertEqual(d.triggeredNatalRows(forPalace: m2026[10].row.palace).count, 0)
+
+        // 2024：流年 10宮 (4;9;1) → 流年靈數 5 → 第 5 列起
+        let m2024 = d.monthChart(year: 2024)
+        XCTAssertEqual(m2024.prefix(4).map { "\($0.row.palace)宮 \($0.row.reading.display)" },
+                       ["1宮 壞11因4", "12宮 正11因7", "11宮 壞8因3", "10宮 好10因5"])
+
+        // 2027：流年 7宮 (7;12;4) → 流年靈數 5 → 1月 1宮 壞11因4（無引動）
+        let m2027Jan = d.month(1, year: 2027).row
+        XCTAssertEqual("\(m2027Jan.palace)宮 \(m2027Jan.reading.display)", "1宮 壞11因4")
+        XCTAssertEqual(d.triggeredNatalRows(forPalace: m2027Jan.palace).count, 0)
+
+        // 2007-01-23：2026 1月 4宮 好8因12；2027/2028 1月 1宮 好2因6
+        let d2 = Destiny(birth: BirthDate(year: 2007, month: 1, day: 23))
+        XCTAssertEqual("\(d2.month(1, year: 2026).row.palace)宮 \(d2.month(1, year: 2026).row.reading.display)", "4宮 好8因12")
+        XCTAssertEqual("\(d2.month(1, year: 2027).row.palace)宮 \(d2.month(1, year: 2027).row.reading.display)", "1宮 好2因6")
+        XCTAssertEqual("\(d2.month(1, year: 2028).row.palace)宮 \(d2.month(1, year: 2028).row.reading.display)", "1宮 好2因6")
+
+        // 2008-06-20：2027 1月 1宮 壞2因9
+        let d3 = Destiny(birth: BirthDate(year: 2008, month: 6, day: 20))
+        XCTAssertEqual("\(d3.month(1, year: 2027).row.palace)宮 \(d3.month(1, year: 2027).row.reading.display)", "1宮 壞2因9")
     }
 
     // MARK: - 八、合盤（文件第 4 頁）

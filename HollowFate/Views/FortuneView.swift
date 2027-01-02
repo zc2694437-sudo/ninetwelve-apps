@@ -108,7 +108,7 @@ struct FortuneView: View {
             ForEach(months) { mo in
                 Button {
                     Haptics.tap()
-                    detail = DetailItem(row: mo.row, context: t("\(year)年\(mo.month)月 月運", "\(t.month(mo.month)) \(year)", "\(t.month(mo.month)) \(year)", "\(t.month(mo.month)) \(year)"))
+                    detail = DetailItem(row: mo.row, triggers: .month(mo.row, in: destiny), context: t("\(year)年\(mo.month)月 月運", "\(t.month(mo.month)) \(year)", "\(t.month(mo.month)) \(year)", "\(t.month(mo.month)) \(year)"))
                 } label: {
                     RowLine(row: mo.row, lang: state.lang, label: t.month(mo.month), highlight: mo.month - 1 == highlight, accent: Z.cyan)
                 }
