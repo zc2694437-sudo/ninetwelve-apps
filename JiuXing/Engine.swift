@@ -196,10 +196,15 @@ struct Chart {
         }
     }
 
-    /// 大運十二方面：以大運最後一年的流年三柱為 1 宮，之後每宮加一
+    /// 大運十二宮：以大運起始年三柱化九進制靈數 L 為第 1 宮，宮位逆排、三柱順推排完 12 宮
     func aspects(of period: ClosedRange<Int>) -> [PalaceRow] {
-        let base = yearRow(period.upperBound).triple
-        return (0..<12).map { PalaceRow(index: $0, palace: $0 + 1, triple: base.shifted($0)) }
+        let base = yearRow(period.lowerBound).triple
+        return buildChart(base: base, startPalace: base.lifeNumber, offset: 0)
+    }
+
+    /// 大運十二宮內部引動（方法 B）：在該段大運十二宮中，果或因等於該宮位者（含本宮）
+    func activatedInAspects(_ aspects: [PalaceRow], palace: Int) -> [PalaceRow] {
+        aspects.filter { $0.reading.involves(palace) }
     }
 
     /// 流年引動：流年走幾宮，就引動所屬大運十二方面中「果」或「因」為該宮的方面

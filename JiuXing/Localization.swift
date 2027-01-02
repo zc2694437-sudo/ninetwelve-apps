@@ -320,6 +320,7 @@ enum Strings {
         "profileEdit": ["出生資料", "Birth details", "Dati di nascita", "Datos de nacimiento"],
         "yearNatalActivation": ["流年引動本命", "Natal houses activated this year", "Case natali attivate quest'anno", "Casas natales activadas este año"],
         "monthNatalActivation": ["流月引動本命", "Natal palaces triggered", "Palazzi natali attivati", "Palacios natales activados"],
+        "aspectSelfActivation": ["大運宮引動大運宮", "Luck palaces triggered", "Palazzi del pilastro attivati", "Palacios del pilar activados"],
         "aspects": ["大運十二方面", "Twelve aspects", "Dodici aspetti", "Doce aspectos"],
         "aspectsNote": ["這一段大運的十二個方面", "The twelve aspects of this pillar", "I dodici aspetti di questo pilastro", "Los doce aspectos de este pilar"],
         "noActivation": ["這一年沒有引動任何方面", "No aspect is activated this year", "Nessun aspetto attivato quest'anno", "Ningún aspecto se activa este año"],

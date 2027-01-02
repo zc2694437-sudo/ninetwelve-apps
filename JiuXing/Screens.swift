@@ -1217,11 +1217,13 @@ struct YearSheet: View {
     }
 }
 
-/// 一組方面卡片，點任一張彈出該宮的詳情（果／因／發生在）
+/// 一組方面卡片，點任一張彈出該宮的詳情（果／因／發生在，以及可選的內部引動）
 struct AspectList: View {
     @Environment(\.lang) private var lang
     let items: [PalaceRow]
     let tag: String
+    var triggersFor: ((PalaceRow) -> [PalaceRow])? = nil
+    var triggerTitleKey: String? = nil
     var isActive: (PalaceRow) -> Bool = { _ in true }
     @State private var selected: PalaceRow?
 
@@ -1235,9 +1237,15 @@ struct AspectList: View {
             }
         }
         .sheet(item: $selected) { a in
-            ReadingDetail(tag: tag, palace: a.palace, reading: a.reading)
-                .environment(\.lang, lang)
-                .presentationDragIndicator(.visible)
+            let trigs = triggersFor?(a) ?? []
+            ReadingDetail(tag: tag, palace: a.palace, reading: a.reading) {
+                if !trigs.isEmpty, let key = triggerTitleKey {
+                    SectionHeader(title: lang.t(key))
+                    AspectList(items: trigs, tag: tag)
+                }
+            }
+            .environment(\.lang, lang)
+            .presentationDragIndicator(.visible)
         }
     }
 }
@@ -1299,8 +1307,11 @@ struct AspectsPage: View {
                 AspectList(items: natal, tag: lang.t("natal"))
             }
 
+            let aspectRows = chart.aspects(of: period)
             SectionHeader(title: lang.t("aspects"))
-            AspectList(items: chart.aspects(of: period), tag: lang.t("aspects")) { a in activeCause.map { a.reading.involves($0) } ?? false }
+            AspectList(items: aspectRows, tag: lang.t("aspects"),
+                       triggersFor: { chart.activatedInAspects(aspectRows, palace: $0.palace) },
+                       triggerTitleKey: "aspectSelfActivation") { a in activeCause.map { a.reading.involves($0) } ?? false }
         }
         .navigationTitle(lang.t("aspects"))
         .navigationBarTitleDisplayMode(.inline)
