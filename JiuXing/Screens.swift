@@ -156,7 +156,10 @@ struct TodayView: View {
             }
 
             Button {
-                open { detail = DetailItem(title: lang.monthFortuneTitle(t.month), palace: monthRow.palace, reading: monthRow.reading) }
+                open {
+                    detail = DetailItem(title: lang.monthFortuneTitle(t.month), palace: monthRow.palace, reading: monthRow.reading,
+                                        triggers: chart.activatedNatalByPalace(monthRow.palace), triggerTitleKey: "monthNatalActivation")
+                }
             } label: {
                 FortuneCard(title: lang.monthFortuneTitle(t.month), subtitle: lang.nthMonth(t.year, t.month), row: monthRow)
             }
@@ -514,7 +517,8 @@ struct ForecastView: View {
         GroupedRows(chart.monthRows(year: monthYear)) { row in
             let m = row.index + 1
             Button {
-                detail = DetailItem(title: lang.monthFortuneTitle(m), palace: row.palace, reading: row.reading)
+                detail = DetailItem(title: lang.monthFortuneTitle(m), palace: row.palace, reading: row.reading,
+                                    triggers: chart.activatedNatalByPalace(row.palace), triggerTitleKey: "monthNatalActivation")
             } label: {
                 PalaceRowView(palace: row.palace, tag: lang.month(m), reading: row.reading,
                               highlighted: monthYear == today.year && m == today.month)

@@ -74,6 +74,9 @@ struct Triple: Equatable {
         Triple(year: mod12(year + k), month: mod12(month + k), day: mod12(day + k))
     }
 
+    /// 三柱相加化九進制靈數（1...9）
+    var lifeNumber: Int { reduce9(year + month + day) }
+
     /// 由年月兩柱五行的生克，得出結果宮位與「因」宮位
     var reading: Reading {
         let a = year, b = month, c = day
@@ -184,11 +187,13 @@ struct Chart {
     /// 大運的運勢 = 該大運第一年的流年
     func majorRow(containing y: Int) -> PalaceRow { yearRow(majorPeriod(containing: y).lowerBound) }
 
-    /// 流月：大運三柱 + 流年三柱，一月從流年宮位減一開始倒序
+    /// 流月：取流年三柱化九進制靈數 L，由本命盤第 L 列起依本命十二宮順序循環 12 個月
     func monthRows(year y: Int) -> [PalaceRow] {
-        let yr = yearRow(y)
-        let base = majorRow(containing: y).triple + yr.triple
-        return buildChart(base: base, startPalace: yr.palace - 1, offset: 0)
+        let startIdx = yearRow(y).triple.lifeNumber - 1
+        return (0..<12).map { i in
+            let src = rows[(startIdx + i) % 12]
+            return PalaceRow(index: i, palace: src.palace, triple: src.triple)
+        }
     }
 
     /// 大運十二方面：以大運最後一年的流年三柱為 1 宮，之後每宮加一
@@ -207,8 +212,12 @@ struct Chart {
     /// 流年引動本命：流年走幾宮，就引動本命盤中「果」或「因」為該宮的宮位
     /// 例：2006/1/14，2026 走 8宮 → 本命 5宮 壞3因8、11宮 壞8因3
     func activatedNatalByYear(_ y: Int) -> [PalaceRow] {
-        let walked = yearRow(y).palace
-        return rows.filter { $0.reading.involves(walked) }
+        activatedNatalByPalace(yearRow(y).palace)
+    }
+
+    /// 任一宮位（含流月）引動本命：本命盤中「果」或「因」為該宮的宮位
+    func activatedNatalByPalace(_ palace: Int) -> [PalaceRow] {
+        rows.filter { $0.reading.involves(palace) }
     }
 
     /// 大運引動：大運走幾宮，就引動本命盤中「果」或「因」為該宮的宮位

@@ -450,13 +450,21 @@ struct DetailItem: Identifiable {
     let title: String
     let palace: Int
     let reading: Reading
+    var triggers: [PalaceRow] = []
+    var triggerTitleKey: String? = nil
 }
 
 struct DetailSheet: View {
+    @Environment(\.lang) private var lang
     let item: DetailItem
 
     var body: some View {
-        ReadingDetail(tag: item.title, palace: item.palace, reading: item.reading)
+        ReadingDetail(tag: item.title, palace: item.palace, reading: item.reading) {
+            if !item.triggers.isEmpty, let key = item.triggerTitleKey {
+                SectionHeader(title: lang.t(key))
+                AspectList(items: item.triggers, tag: lang.t("natal"))
+            }
+        }
     }
 }
 
