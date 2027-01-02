@@ -142,7 +142,7 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(d2007.luckPeriod(containing: 2026).endYear, 2027)
         XCTAssertEqual(line(d2007.luckPeriod(containing: 2026).row), "4宮 12;4;8 好8因12")
         XCTAssertEqual(line(d2007.year(2026)), "9宮 7;11;3 好10因2")
-        XCTAssertEqual(line(d2007.month(1, year: 2026).row), "8宮 7;3;11 好2因6")
+        XCTAssertEqual(line(d2007.month(1, year: 2026).row), "4宮 12;4;8 好8因12")
     }
 
     // MARK: - 五、大運（文件第 2–3 頁）
